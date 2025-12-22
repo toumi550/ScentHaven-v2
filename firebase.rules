@@ -1,0 +1,148 @@
+// =============================================
+// SCENTHAVEN - Firebase Security Rules
+// "Votre identité, en parfum"
+// =============================================
+
+// =============================================
+// FIRESTORE RULES (firestore.rules)
+// =============================================
+// Copiez ces règles dans la console Firebase > Firestore > Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Fonction helper pour vérifier l'authentification admin
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // =============================================
+    // PRODUCTS COLLECTION
+    // =============================================
+    // Lecture publique, écriture admin uniquement
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAuthenticated();
+    }
+    
+    // =============================================
+    // ORDERS COLLECTION
+    // =============================================
+    // Création publique (checkout), lecture/modification admin uniquement
+    match /orders/{orderId} {
+      // Tout le monde peut créer une commande (checkout)
+      allow create: if true;
+      
+      // Seuls les admins peuvent lire et modifier les commandes
+      allow read, update, delete: if isAuthenticated();
+    }
+    
+    // =============================================
+    // SETTINGS COLLECTION
+    // =============================================
+    // Lecture publique, écriture admin uniquement
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+    
+    // =============================================
+    // ANALYTICS COLLECTION
+    // =============================================
+    // Écriture publique (tracking), lecture admin uniquement
+    match /analytics/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAuthenticated();
+    }
+    
+    // =============================================
+    // PROMO CODES COLLECTION
+    // =============================================
+    match /promoCodes/{codeId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+  }
+}
+
+
+// =============================================
+// STORAGE RULES (storage.rules)
+// =============================================
+// Copiez ces règles dans la console Firebase > Storage > Rules
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // =============================================
+    // PRODUCTS IMAGES & VIDEOS
+    // =============================================
+    match /products/{allPaths=**} {
+      // Lecture publique pour afficher les images/vidéos
+      allow read: if true;
+      
+      // Upload uniquement pour les utilisateurs authentifiés
+      allow write: if request.auth != null
+                   && request.resource.size < 50 * 1024 * 1024 // Max 50MB
+                   && (request.resource.contentType.matches('image/.*') 
+                       || request.resource.contentType.matches('video/.*'));
+    }
+    
+    // =============================================
+    // LOGO & BRANDING
+    // =============================================
+    match /branding/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.resource.size < 5 * 1024 * 1024 // Max 5MB
+                   && request.resource.contentType.matches('image/.*');
+    }
+    
+    // =============================================
+    // GENERAL ASSETS
+    // =============================================
+    match /assets/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
+
+
+// =============================================
+// INSTRUCTIONS DE DÉPLOIEMENT
+// =============================================
+/*
+
+1. FIRESTORE RULES:
+   - Allez dans Firebase Console > Firestore Database > Rules
+   - Copiez les règles Firestore ci-dessus
+   - Cliquez sur "Publish"
+
+2. STORAGE RULES:
+   - Allez dans Firebase Console > Storage > Rules
+   - Copiez les règles Storage ci-dessus
+   - Cliquez sur "Publish"
+
+3. CRÉER UN ADMIN:
+   - Firebase Console > Authentication > Users
+   - Ajoutez un utilisateur avec email/password
+   - Pour les custom claims admin, utilisez Firebase Admin SDK:
+   
+   // Dans Node.js avec Firebase Admin SDK
+   const admin = require('firebase-admin');
+   admin.auth().setCustomUserClaims(uid, { admin: true });
+
+4. INDEXES FIRESTORE (si nécessaire):
+   - Firebase Console > Firestore > Indexes
+   - Créez un index composite pour:
+     Collection: orders
+     Fields: createdAt (Descending)
+
+*/

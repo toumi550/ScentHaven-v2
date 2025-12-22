@@ -1,0 +1,1438 @@
+/**
+ * SCENTHAVEN - Admin Panel JavaScript
+ * "Votre identité, en parfum"
+ */
+
+// Firebase imports
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+import { 
+    getFirestore, 
+    collection, 
+    getDocs, 
+    getDoc,
+    getDocFromServer,
+    doc, 
+    addDoc, 
+    updateDoc,
+    deleteDoc,
+    query, 
+    orderBy,
+    limit,
+    serverTimestamp 
+} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+import { 
+    getStorage, 
+    ref, 
+    uploadBytes,
+    getDownloadURL,
+    deleteObject
+} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js';
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+
+// =============================================
+// FIREBASE CONFIGURATION
+// =============================================
+// IMPORTANT: Remplacez ces valeurs par votre configuration Firebase
+const firebaseConfig = {
+    apiKey: "AIzaSyCQcPgvlB53XXPcogA4RuN4p-wZVrV3NVI",
+    authDomain: "selekni-e4dd4.firebaseapp.com",
+    projectId: "selekni-e4dd4",
+    storageBucket: "selekni-e4dd4.firebasestorage.app",
+    messagingSenderId: "80908472031",
+    appId: "1:80908472031:web:843bf19076c927e2ca236a"
+};
+
+// Initialize Firebase
+let app, db, storage, auth;
+let firebaseInitialized = false;
+
+try {
+    app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    storage = getStorage(app);
+    auth = getAuth(app);
+    firebaseInitialized = true;
+    console.log('Firebase Admin initialisé avec succès');
+} catch (error) {
+    console.warn('Firebase non configuré, utilisation du mode démo');
+}
+
+// =============================================
+// INITIAL PRODUCTS DATA (Fallback/Demo)
+// =============================================
+const initialProducts = [
+    {
+        id: "spicebomb-vr",
+        sku: "MA-SPICE-001",
+        nameFr: "Spicebomb V&R",
+        nameAr: "سبايسبومب فيكتور آند رولف",
+        descriptionFr: "Une explosion épicée et intense. Notes de cannelle, safran, cuir et tabac pour un homme audacieux et charismatique.",
+        descriptionAr: "انفجار حار ومكثف. نفحات من القرفة والزعفران والجلد والتبغ لرجل جريء وذو كاريزما.",
+        price: 15000,
+        stock: 10,
+        images: ["./assets/images/Spicebomb-vr.jpg", "./assets/images/Spicebomb-vr2.jpg"],
+        videos: [],
+        brand: "Viktor & Rolf"
+    },
+    {
+        id: "stronger-with-you-intensely",
+        sku: "MA-SWYI-002",
+        nameFr: "Stronger With You Intensely",
+        nameAr: "سترونغر ويذ يو إنتنسلي",
+        descriptionFr: "Un parfum gourmand et sensuel avec des notes de cannelle, vanille et ambre.",
+        descriptionAr: "عطر حلو وحسي مع نفحات من القرفة والفانيليا والعنبر.",
+        price: 14500,
+        stock: 8,
+        images: ["./assets/images/Stronger with you intensely.jpeg", "./assets/images/Stronger with you intensely2.jpg"],
+        videos: ["./assets/images/Stronger with you intensely.mp4"],
+        brand: "Emporio Armani"
+    },
+    {
+        id: "stronger-with-you-absolutely",
+        sku: "MA-SWYA-003",
+        nameFr: "Stronger With You Absolutely",
+        nameAr: "سترونغر ويذ يو أبسولوتلي",
+        descriptionFr: "L'intensité absolue. Vanille caramélisée, bois de cachemire et musc.",
+        descriptionAr: "الكثافة المطلقة. فانيليا كراميل وخشب الكشمير والمسك.",
+        price: 16000,
+        stock: 6,
+        images: ["./assets/images/Stronger with you absolutely.jpg", "./assets/images/Stronger with you absolutely2.jpg"],
+        videos: [],
+        brand: "Emporio Armani"
+    },
+    {
+        id: "dior-homme-intense",
+        sku: "MA-DHI-004",
+        nameFr: "Dior Homme Intense",
+        nameAr: "ديور هوم إنتنس",
+        descriptionFr: "L'élégance masculine à son apogée. Iris, ambre et bois précieux.",
+        descriptionAr: "الأناقة الذكورية في ذروتها. السوسن والعنبر والأخشاب الثمينة.",
+        price: 18000,
+        stock: 5,
+        images: ["./assets/images/Dior Homme intense.jpg", "./assets/images/Dior Homme intense2.jpg"],
+        videos: [],
+        brand: "Dior"
+    },
+    {
+        id: "armani-code",
+        sku: "MA-AC-005",
+        nameFr: "Armani Code",
+        nameAr: "أرماني كود",
+        descriptionFr: "Le code de la séduction. Bergamote, olive verte et cuir.",
+        descriptionAr: "رمز الإغراء. البرغموت والزيتون الأخضر والجلد.",
+        price: 13500,
+        stock: 12,
+        images: ["./assets/images/Armani code.jpg", "./assets/images/Armani code2.jpg"],
+        videos: [],
+        brand: "Giorgio Armani"
+    },
+    {
+        id: "scandal-absolu",
+        sku: "MA-SCAB-006",
+        nameFr: "Scandal Absolu",
+        nameAr: "سكاندال أبسولو",
+        descriptionFr: "L'audace absolue. Miel, vanille et bois de santal.",
+        descriptionAr: "الجرأة المطلقة. العسل والفانيليا وخشب الصندل.",
+        price: 17000,
+        stock: 7,
+        images: ["./assets/images/Scandal absoulu.jpg", "./assets/images/Scandal absoulu2.jpg"],
+        videos: ["./assets/images/Scandal absoulu.mp4"],
+        brand: "Jean Paul Gaultier"
+    },
+    {
+        id: "scandal-intense",
+        sku: "MA-SCI-007",
+        nameFr: "Scandal Intense",
+        nameAr: "سكاندال إنتنس",
+        descriptionFr: "L'intensité du scandale. Mandarine, cannelle et praline.",
+        descriptionAr: "كثافة الفضيحة. اليوسفي والقرفة والبرالين.",
+        price: 16500,
+        stock: 4,
+        images: ["./assets/images/Scandal intense.jpg", "./assets/images/Scandal intense2.jpg"],
+        videos: [],
+        brand: "Jean Paul Gaultier"
+    },
+    {
+        id: "ysl-myself-absolu",
+        sku: "MA-YMA-008",
+        nameFr: "YSL Myself Absolu",
+        nameAr: "واي إس إل مايسلف أبسولو",
+        descriptionFr: "L'essence de soi. Orange douce, fleur d'oranger et bois de cèdre.",
+        descriptionAr: "جوهر الذات. البرتقال الحلو وزهر البرتقال وخشب الأرز.",
+        price: 19000,
+        stock: 6,
+        images: ["./assets/images/YSL Myself absoulu.jpg", "./assets/images/YSL Myself absoulu2.jpg"],
+        videos: [],
+        brand: "Yves Saint Laurent"
+    },
+    {
+        id: "ysl-myself-le-parfum",
+        sku: "MA-YMLP-009",
+        nameFr: "YSL Myself Le Parfum",
+        nameAr: "واي إس إل مايسلف لو بارفوم",
+        descriptionFr: "L'ultime expression de soi. Fleur d'oranger intense, vanille et bois précieux.",
+        descriptionAr: "التعبير الأقصى عن الذات. زهر البرتقال المكثف والفانيليا والأخشاب الثمينة.",
+        price: 21000,
+        stock: 3,
+        images: ["./assets/images/YSL Myself le parfum.jpg", "./assets/images/YSL Myself le parfum2.jpg"],
+        videos: [],
+        brand: "Yves Saint Laurent"
+    },
+    {
+        id: "nishane-ani",
+        sku: "MA-NANI-010",
+        nameFr: "Nishane Ani",
+        nameAr: "نيشان آني",
+        descriptionFr: "Une création de niche exceptionnelle. Bergamote, jasmin et vanille.",
+        descriptionAr: "إبداع نيش استثنائي. البرغموت والياسمين والفانيليا.",
+        price: 28000,
+        stock: 4,
+        images: ["./assets/images/Nishan ani.jpg", "./assets/images/Nishan ani2.jpg"],
+        videos: [],
+        brand: "Nishane"
+    },
+    {
+        id: "xerjoff-alexandria-2",
+        sku: "MA-XA2-011",
+        nameFr: "Xerjoff Alexandria 2",
+        nameAr: "زيرجوف الإسكندرية 2",
+        descriptionFr: "Le luxe à l'état pur. Oud, ambre et roses de Damas.",
+        descriptionAr: "الفخامة في أنقى صورها. العود والعنبر وورد دمشق.",
+        price: 35000,
+        stock: 2,
+        images: ["./assets/images/Xerjoff Alexandria 2.jpg", "./assets/images/Xerjoff Alexandria 2.2.jpg"],
+        videos: ["./assets/images/Xerjoff Alexandria 2.mp4"],
+        brand: "Xerjoff"
+    },
+    {
+        id: "versace-eros",
+        sku: "MA-VE-012",
+        nameFr: "Versace Eros",
+        nameAr: "فرساتشي إيروس",
+        descriptionFr: "La passion incarnée. Menthe, pomme verte et vanille.",
+        descriptionAr: "العاطفة المتجسدة. النعناع والتفاح الأخضر والفانيليا.",
+        price: 12000,
+        stock: 15,
+        images: ["./assets/images/Versace Eros.jpg", "./assets/images/Versace Eros2.jpg"],
+        videos: ["./assets/images/Versace Eros.mp4"],
+        brand: "Versace"
+    },
+    {
+        id: "dior-homme-parfum",
+        sku: "MA-DHP-013",
+        nameFr: "Dior Homme Parfum",
+        nameAr: "ديور هوم بارفوم",
+        descriptionFr: "L'excellence masculine. Iris, cuir et bois de cèdre.",
+        descriptionAr: "التميز الذكوري. السوسن والجلد وخشب الأرز.",
+        price: 22000,
+        stock: 4,
+        images: ["./assets/images/Dior Homme parfum.jpg", "./assets/images/Dior Homme parfum2.jpg"],
+        videos: [],
+        brand: "Dior"
+    },
+    {
+        id: "1-million-gold",
+        sku: "MA-1MG-014",
+        nameFr: "1 Million Gold",
+        nameAr: "ون مليون غولد",
+        descriptionFr: "Le succès incarné. Mandarine, cannelle et cuir.",
+        descriptionAr: "النجاح المتجسد. اليوسفي والقرفة والجلد.",
+        price: 14000,
+        stock: 10,
+        images: ["./assets/images/1 millions gold.jpg", "./assets/images/1 millions gold2.jpg"],
+        videos: ["./assets/images/1 millions gold.mp4"],
+        brand: "Paco Rabanne"
+    },
+    {
+        id: "ysl-y",
+        sku: "MA-YSLY-015",
+        nameFr: "YSL Y",
+        nameAr: "واي إس إل واي",
+        descriptionFr: "La fraîcheur audacieuse. Bergamote, gingembre et bois de cèdre.",
+        descriptionAr: "الانتعاش الجريء. البرغموت والزنجبيل وخشب الأرز.",
+        price: 15500,
+        stock: 8,
+        images: ["./assets/images/YSL Y.jpg", "./assets/images/YSL Y2.jpg"],
+        videos: [],
+        brand: "Yves Saint Laurent"
+    },
+    {
+        id: "terre-dhermes-le-parfum",
+        sku: "MA-TDHLP-016",
+        nameFr: "Terre d'Hermès Le Parfum",
+        nameAr: "تير دي هيرميس لو بارفوم",
+        descriptionFr: "L'essence de la terre. Orange, silex et bois de cèdre.",
+        descriptionAr: "جوهر الأرض. البرتقال والصوان وخشب الأرز.",
+        price: 20000,
+        stock: 5,
+        images: ["./assets/images/Terre d'Hermés le parfum.jpg", "./assets/images/Terre d'Hermés le parfum2.jpg"],
+        videos: [],
+        brand: "Hermès"
+    },
+    {
+        id: "bois-imperial",
+        sku: "MA-BI-017",
+        nameFr: "Bois Impérial",
+        nameAr: "بوا إمبريال",
+        descriptionFr: "La noblesse du bois. Cèdre, vétiver et épices.",
+        descriptionAr: "نبل الخشب. الأرز والفيتيفر والتوابل.",
+        price: 32000,
+        stock: 3,
+        images: ["./assets/images/Bois impérial.jpg", "./assets/images/Bois impérial2.jpg"],
+        videos: ["./assets/images/Bois impérial.mp4"],
+        brand: "Essential Parfums"
+    },
+    {
+        id: "mancera-cedrat-boise",
+        sku: "MA-MCB-018",
+        nameFr: "Mancera Cedrat Boisé",
+        nameAr: "مانسيرا سيدرا بواز",
+        descriptionFr: "La fraîcheur boisée. Cédrat, bois de santal et musc blanc.",
+        descriptionAr: "الانتعاش الخشبي. الأترج وخشب الصندل والمسك الأبيض.",
+        price: 18000,
+        stock: 7,
+        images: ["./assets/images/Mancera cedrat boise.jpg", "./assets/images/Mancera cedrat boise2.jpg"],
+        videos: ["./assets/images/Mancera cedrat boise.mp4"],
+        brand: "Mancera"
+    }
+];
+
+// Demo orders
+const demoOrders = [
+    {
+        id: "ORD-001",
+        customer: {
+            name: "Ahmed Benali",
+            phone: "+213 555 123 456",
+            email: "ahmed@example.com",
+            address: "123 Rue Didouche Mourad",
+            wilaya: "16 - Alger"
+        },
+        items: [
+            { productId: "versace-eros", name: "Versace Eros", price: 12000, quantity: 1, subtotal: 12000 },
+            { productId: "armani-code", name: "Armani Code", price: 13500, quantity: 1, subtotal: 13500 }
+        ],
+        subtotal: 25500,
+        shipping: 500,
+        total: 26000,
+        paymentMethod: "cod",
+        status: "pending",
+        notes: "",
+        createdAt: new Date().toISOString()
+    },
+    {
+        id: "ORD-002",
+        customer: {
+            name: "Fatima Zahra",
+            phone: "+213 555 789 012",
+            email: "fatima@example.com",
+            address: "45 Boulevard Mohamed V",
+            wilaya: "31 - Oran"
+        },
+        items: [
+            { productId: "dior-homme-intense", name: "Dior Homme Intense", price: 18000, quantity: 2, subtotal: 36000 }
+        ],
+        subtotal: 36000,
+        shipping: 500,
+        total: 36500,
+        paymentMethod: "cod",
+        status: "processing",
+        notes: "Client régulier",
+        createdAt: new Date(Date.now() - 86400000).toISOString()
+    }
+];
+
+// =============================================
+// APP STATE
+// =============================================
+let state = {
+    user: null,
+    products: [],
+    orders: [],
+    settings: {
+        storeName: 'ScentHaven',
+        slogan: 'Votre identité, en parfum',
+        currency: 'DZD',
+        shippingFee: 500,
+        freeShippingThreshold: 15000,
+        promoCodes: []
+    },
+    currentSection: 'dashboard',
+    editingProduct: null,
+    editingOrder: null,
+    uploadedImages: [],
+    uploadedVideos: []
+};
+
+// =============================================
+// DOM ELEMENTS
+// =============================================
+const elements = {
+    loginPage: document.getElementById('login-page'),
+    adminPanel: document.getElementById('admin-panel'),
+    loginForm: document.getElementById('login-form'),
+    loginError: document.getElementById('login-error'),
+    logoutBtn: document.getElementById('logout-btn'),
+    adminSidebar: document.getElementById('admin-sidebar'),
+    adminMenuToggle: document.getElementById('admin-menu-toggle'),
+    adminOverlay: document.getElementById('admin-overlay'),
+    navLinks: document.querySelectorAll('.admin-nav a'),
+    sections: document.querySelectorAll('.admin-content-section'),
+    
+    // Dashboard
+    statRevenue: document.getElementById('stat-revenue'),
+    statOrders: document.getElementById('stat-orders'),
+    statAvg: document.getElementById('stat-avg'),
+    statProducts: document.getElementById('stat-products'),
+    recentOrdersList: document.getElementById('recent-orders-list'),
+    topProductsList: document.getElementById('top-products-list'),
+    
+    // Products
+    productsGrid: document.getElementById('products-admin-grid'),
+    searchProductsAdmin: document.getElementById('search-products-admin'),
+    btnAddProduct: document.getElementById('btn-add-product'),
+    productModalAdmin: document.getElementById('product-modal-admin'),
+    productModalTitle: document.getElementById('product-modal-title'),
+    closeProductModal: document.getElementById('close-product-modal'),
+    cancelProduct: document.getElementById('cancel-product'),
+    productForm: document.getElementById('product-form'),
+    imagesUpload: document.getElementById('images-upload'),
+    productImages: document.getElementById('product-images'),
+    imagesPreview: document.getElementById('images-preview'),
+    videosUpload: document.getElementById('videos-upload'),
+    productVideos: document.getElementById('product-videos'),
+    videosPreview: document.getElementById('videos-preview'),
+    
+    // Orders
+    ordersTableBody: document.getElementById('orders-table-body'),
+    searchOrdersAdmin: document.getElementById('search-orders-admin'),
+    exportCsv: document.getElementById('export-csv'),
+    exportJson: document.getElementById('export-json'),
+    orderModalAdmin: document.getElementById('order-modal-admin'),
+    closeOrderModal: document.getElementById('close-order-modal'),
+    closeOrderBtn: document.getElementById('close-order-btn'),
+    saveOrderChanges: document.getElementById('save-order-changes'),
+    
+    // Settings
+    settingsForm: document.getElementById('settings-form'),
+    
+    // Toast
+    toastContainer: document.getElementById('toast-container')
+};
+
+// =============================================
+// UTILITY FUNCTIONS
+// =============================================
+function formatPrice(price) {
+    return new Intl.NumberFormat('fr-DZ').format(price) + ' ' + state.settings.currency;
+}
+
+function formatDate(dateInput) {
+    if (!dateInput) return 'N/A';
+    
+    let date;
+    // Handle Firebase Timestamp (has seconds property)
+    if (dateInput && dateInput.seconds) {
+        date = new Date(dateInput.seconds * 1000);
+    } 
+    // Handle Firebase Timestamp with toDate method
+    else if (dateInput && typeof dateInput.toDate === 'function') {
+        date = dateInput.toDate();
+    }
+    // Handle ISO string or regular date
+    else {
+        date = new Date(dateInput);
+    }
+    
+    if (isNaN(date.getTime())) return 'N/A';
+    
+    return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            ${type === 'success' 
+                ? '<polyline points="20 6 9 17 4 12"></polyline>' 
+                : '<circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line>'}
+        </svg>
+        <span>${message}</span>
+    `;
+    elements.toastContainer.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = 'slideIn 0.3s ease reverse';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+// =============================================
+// AUTH FUNCTIONS
+// =============================================
+async function handleLogin(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    
+    elements.loginError.style.display = 'none';
+    
+    if (firebaseInitialized) {
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+        } catch (error) {
+            console.error('Erreur de connexion:', error);
+            elements.loginError.textContent = 'Email ou mot de passe incorrect';
+            elements.loginError.style.display = 'block';
+        }
+    } else {
+        // Demo mode
+        if (email === 'admin@maisonarome.dz' && password === 'admin123') {
+            state.user = { email };
+            showAdminPanel();
+        } else {
+            elements.loginError.textContent = 'Mode démo: admin@maisonarome.dz / admin123';
+            elements.loginError.style.display = 'block';
+        }
+    }
+}
+
+async function handleLogout() {
+    if (firebaseInitialized) {
+        try {
+            await signOut(auth);
+        } catch (error) {
+            console.error('Erreur de déconnexion:', error);
+        }
+    }
+    
+    state.user = null;
+    elements.adminPanel.style.display = 'none';
+    elements.loginPage.style.display = 'flex';
+}
+
+async function showAdminPanel() {
+    elements.loginPage.style.display = 'none';
+    elements.adminPanel.style.display = 'block';
+    
+    // Load data in correct order - orders first, then dashboard
+    await loadProducts();
+    await loadOrders();
+    loadDashboardData();
+}
+
+// =============================================
+// NAVIGATION
+// =============================================
+function navigateToSection(sectionId) {
+    state.currentSection = sectionId;
+    
+    elements.navLinks.forEach(link => {
+        link.classList.toggle('active', link.dataset.section === sectionId);
+    });
+    
+    elements.sections.forEach(section => {
+        section.classList.toggle('active', section.id === `section-${sectionId}`);
+    });
+    
+    // Close mobile sidebar
+    elements.adminSidebar.classList.remove('active');
+}
+
+// =============================================
+// DASHBOARD
+// =============================================
+async function loadDashboardData() {
+    const orders = state.orders || [];
+    const totalRevenue = orders.reduce((sum, order) => sum + (order.total || 0), 0);
+    const totalOrders = orders.length;
+    const avgOrder = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
+    
+    elements.statRevenue.textContent = formatPrice(totalRevenue);
+    elements.statOrders.textContent = totalOrders;
+    elements.statAvg.textContent = formatPrice(avgOrder);
+    elements.statProducts.textContent = state.products.length;
+    
+    // Recent orders
+    const recentOrders = orders.slice(0, 5);
+    if (recentOrders.length > 0) {
+        elements.recentOrdersList.innerHTML = recentOrders.map(order => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--color-beige-dark);">
+                <div>
+                    <strong>${order.customer?.name || 'Client'}</strong>
+                    <br><small style="color: var(--color-grey);">${formatDate(order.createdAt)}</small>
+                </div>
+                <div style="text-align: right;">
+                    <span>${formatPrice(order.total || 0)}</span>
+                    <br><span class="status-badge ${order.status || 'pending'}">${getStatusLabel(order.status || 'pending')}</span>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        elements.recentOrdersList.innerHTML = '<p style="color: var(--color-grey);">Aucune commande récente</p>';
+    }
+    
+    // Top products (by orders)
+    const productCounts = {};
+    orders.forEach(order => {
+        if (order.items && Array.isArray(order.items)) {
+            order.items.forEach(item => {
+                productCounts[item.productId] = (productCounts[item.productId] || 0) + item.quantity;
+            });
+        }
+    });
+    
+    const topProducts = Object.entries(productCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([productId, count]) => {
+            const product = state.products.find(p => p.id === productId);
+            return product ? { ...product, soldCount: count } : null;
+        })
+        .filter(Boolean);
+    
+    if (topProducts.length > 0) {
+        elements.topProductsList.innerHTML = topProducts.map(product => `
+            <div class="top-product-item">
+                <img src="${(product.images && product.images[0]) || './assets/images/placeholder.svg'}" alt="${product.nameFr || ''}">
+                <div class="top-product-info">
+                    <h4>${product.nameFr || ''}</h4>
+                    <span>${product.soldCount} vendus</span>
+                </div>
+                <strong>${formatPrice(product.price || 0)}</strong>
+            </div>
+        `).join('');
+    } else {
+        elements.topProductsList.innerHTML = '<p style="color: var(--color-grey);">Aucune donnée disponible</p>';
+    }
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        pending: 'En attente',
+        processing: 'En traitement',
+        shipped: 'Expédié',
+        delivered: 'Livré',
+        cancelled: 'Annulé'
+    };
+    return labels[status] || status;
+}
+
+// =============================================
+// PRODUCTS
+// =============================================
+async function loadProducts() {
+    try {
+        if (firebaseInitialized) {
+            const productsRef = collection(db, 'products');
+            const snapshot = await getDocs(productsRef);
+            // IMPORTANT: On met doc.id EN DERNIER pour qu'il ne soit pas écrasé par un champ 'id' dans les données
+            state.products = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        }
+        
+        if (state.products.length === 0) {
+            state.products = initialProducts;
+        }
+        
+        renderProductsAdmin();
+    } catch (error) {
+        console.error('Erreur chargement produits:', error);
+        state.products = initialProducts;
+        renderProductsAdmin();
+    }
+}
+
+function renderProductsAdmin(products = state.products) {
+    elements.productsGrid.innerHTML = products.map(product => `
+        <div class="product-admin-card" data-id="${product.id}">
+            <img src="${(product.images && product.images[0]) || './assets/images/placeholder.svg'}" alt="${product.nameFr || ''}">
+            <div class="product-admin-card-body">
+                <h4>${product.nameFr || ''}</h4>
+                <p class="price">${formatPrice(product.price || 0)}</p>
+                <p class="stock">Stock: ${product.stock || 0} | SKU: ${product.sku || ''}</p>
+                <div class="actions">
+                    <button class="btn btn-sm btn-secondary btn-edit-product" data-id="${product.id}">
+                        Modifier
+                    </button>
+                    <button class="btn btn-sm btn-danger btn-delete-product" data-id="${product.id}">
+                        Supprimer
+                    </button>
+                    <button class="btn btn-sm btn-copy-link" data-id="${product.id}" title="Copier le lien pour Facebook">
+                        📋 Lien
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+    
+    // Event listeners
+    document.querySelectorAll('.btn-edit-product').forEach(btn => {
+        btn.addEventListener('click', () => openProductModal(btn.dataset.id));
+    });
+    
+    document.querySelectorAll('.btn-delete-product').forEach(btn => {
+        btn.addEventListener('click', () => deleteProduct(btn.dataset.id));
+    });
+    
+    document.querySelectorAll('.btn-copy-link').forEach(btn => {
+        btn.addEventListener('click', () => copyProductLink(btn.dataset.id));
+    });
+}
+
+function copyProductLink(productId) {
+    const baseUrl = window.location.origin;
+    const link = `${baseUrl}/?product=${productId}`;
+    
+    navigator.clipboard.writeText(link).then(() => {
+        showToast('Lien copié ! Collez-le sur Facebook');
+    }).catch(() => {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = link;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showToast('Lien copié ! Collez-le sur Facebook');
+    });
+}
+
+function openProductModal(productId = null) {
+    state.editingProduct = productId ? state.products.find(p => p.id === productId) : null;
+    state.uploadedImages = [];
+    state.uploadedVideos = [];
+    
+    elements.productModalTitle.textContent = productId ? 'Modifier le produit' : 'Ajouter un produit';
+    elements.productForm.reset();
+    elements.imagesPreview.innerHTML = '';
+    elements.videosPreview.innerHTML = '';
+    
+    if (state.editingProduct) {
+        document.getElementById('product-id').value = state.editingProduct.id;
+        document.getElementById('product-name-fr').value = state.editingProduct.nameFr;
+        document.getElementById('product-name-ar').value = state.editingProduct.nameAr;
+        document.getElementById('product-desc-fr').value = state.editingProduct.descriptionFr;
+        document.getElementById('product-desc-ar').value = state.editingProduct.descriptionAr;
+        document.getElementById('product-brand').value = state.editingProduct.brand;
+        document.getElementById('product-sku').value = state.editingProduct.sku;
+        document.getElementById('product-price').value = state.editingProduct.price;
+        document.getElementById('product-stock').value = state.editingProduct.stock;
+        
+        // Show existing images
+        const images = state.editingProduct.images || [];
+        images.forEach((img, index) => {
+            elements.imagesPreview.innerHTML += `
+                <div class="media-item" data-index="${index}">
+                    <img src="${img}" alt="Image ${index + 1}">
+                    <span class="remove-media" data-type="image" data-index="${index}">✕</span>
+                </div>
+            `;
+        });
+        
+        // Show existing videos
+        if (state.editingProduct.videos) {
+            state.editingProduct.videos.forEach((vid, index) => {
+                elements.videosPreview.innerHTML += `
+                    <div class="media-item" data-index="${index}">
+                        <video src="${vid}" muted></video>
+                        <span class="remove-media" data-type="video" data-index="${index}">✕</span>
+                    </div>
+                `;
+            });
+        }
+    }
+    
+    elements.productModalAdmin.classList.add('active');
+}
+
+function closeProductModalFn() {
+    elements.productModalAdmin.classList.remove('active');
+    state.editingProduct = null;
+    state.uploadedImages = [];
+    state.uploadedVideos = [];
+    // Clear pending file uploads
+    pendingImageFiles = [];
+    pendingVideoFiles = [];
+}
+
+async function handleProductSubmit(e) {
+    e.preventDefault();
+    
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Enregistrement...';
+    }
+    
+    const productData = {
+        nameFr: document.getElementById('product-name-fr').value,
+        nameAr: document.getElementById('product-name-ar').value,
+        descriptionFr: document.getElementById('product-desc-fr').value,
+        descriptionAr: document.getElementById('product-desc-ar').value,
+        brand: document.getElementById('product-brand').value,
+        sku: document.getElementById('product-sku').value,
+        price: parseInt(document.getElementById('product-price').value),
+        stock: parseInt(document.getElementById('product-stock').value),
+        images: state.editingProduct && state.editingProduct.images ? [...state.editingProduct.images] : [],
+        videos: state.editingProduct && state.editingProduct.videos ? [...state.editingProduct.videos] : []
+    };
+    
+    try {
+        if (firebaseInitialized) {
+            let productId;
+            
+            if (state.editingProduct) {
+                productId = state.editingProduct.id;
+            } else {
+                // Create product first to get ID for file uploads
+                productId = generateId();
+            }
+            
+            // Upload pending files to Firebase Storage
+            if (pendingImageFiles.length > 0 || pendingVideoFiles.length > 0) {
+                if (submitBtn) submitBtn.textContent = 'Upload des médias...';
+                const { imageUrls, videoUrls } = await uploadPendingFiles(productId);
+                productData.images.push(...imageUrls);
+                productData.videos.push(...videoUrls);
+            }
+            
+            if (state.editingProduct) {
+                await updateDoc(doc(db, 'products', state.editingProduct.id), productData);
+            } else {
+                await addDoc(collection(db, 'products'), {
+                    ...productData,
+                    id: productId,
+                    createdAt: serverTimestamp()
+                });
+            }
+        } else {
+            // Demo mode
+            if (state.editingProduct) {
+                const index = state.products.findIndex(p => p.id === state.editingProduct.id);
+                state.products[index] = { ...state.products[index], ...productData };
+            } else {
+                state.products.push({
+                    id: generateId(),
+                    ...productData
+                });
+            }
+        }
+        
+        showToast(state.editingProduct ? 'Produit modifié avec succès' : 'Produit ajouté avec succès');
+        closeProductModalFn();
+        loadProducts();
+        loadDashboardData();
+    } catch (error) {
+        console.error('Erreur:', error);
+        showToast('Erreur lors de l\'enregistrement: ' + error.message, 'error');
+    } finally {
+        // Reset button state
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+        }
+        // Clear pending files
+        pendingImageFiles = [];
+        pendingVideoFiles = [];
+    }
+}
+
+async function deleteProduct(productId) {
+    console.log('deleteProduct appelé avec ID:', productId);
+    
+    if (!productId) {
+        console.error('ID produit manquant!');
+        showToast('Erreur: ID produit manquant', 'error');
+        return;
+    }
+    
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) return;
+    
+    try {
+        console.log('Firebase initialisé:', firebaseInitialized);
+        console.log('Utilisateur connecté:', auth.currentUser ? auth.currentUser.email : 'NON');
+        
+        if (firebaseInitialized && auth.currentUser) {
+            console.log('Suppression dans Firebase...');
+            const productRef = doc(db, 'products', productId);
+            
+            // Supprimer le document
+            await deleteDoc(productRef);
+            
+            // Vérifier que la suppression a bien eu lieu (depuis le SERVEUR, pas le cache)
+            try {
+                const checkDoc = await getDocFromServer(productRef);
+                if (checkDoc.exists()) {
+                    console.error('Le produit existe encore sur le serveur après suppression!');
+                    console.error('Vérifiez vos règles Firestore dans la console Firebase');
+                    showToast('Erreur: La suppression a échoué. Vérifiez les règles Firebase.', 'error');
+                    return;
+                }
+            } catch (serverCheckError) {
+                // Si on ne peut pas vérifier depuis le serveur, on continue
+                console.warn('Impossible de vérifier depuis le serveur:', serverCheckError);
+            }
+            
+            console.log('Produit supprimé de Firebase avec succès');
+        } else if (!auth.currentUser) {
+            showToast('Erreur: Vous devez être connecté pour supprimer', 'error');
+            return;
+        }
+        
+        // Mettre à jour le state local
+        state.products = state.products.filter(p => p.id !== productId);
+        console.log('State local mis à jour, produits restants:', state.products.length);
+        
+        showToast('Produit supprimé avec succès');
+        renderProductsAdmin(state.products);
+        loadDashboardData();
+    } catch (error) {
+        console.error('Erreur suppression produit:', error);
+        console.error('Code erreur:', error.code);
+        console.error('Message:', error.message);
+        showToast('Erreur lors de la suppression: ' + (error.message || error), 'error');
+    }
+}
+
+function filterProductsAdmin() {
+    const searchTerm = elements.searchProductsAdmin.value.toLowerCase();
+    const filtered = state.products.filter(p => 
+        (p.nameFr || '').toLowerCase().includes(searchTerm) ||
+        (p.nameAr || '').includes(searchTerm) ||
+        (p.brand || '').toLowerCase().includes(searchTerm) ||
+        (p.sku || '').toLowerCase().includes(searchTerm)
+    );
+    renderProductsAdmin(filtered);
+}
+
+// =============================================
+// ORDERS
+// =============================================
+async function loadOrders() {
+    console.log('Chargement des commandes...');
+    try {
+        if (firebaseInitialized) {
+            const ordersRef = collection(db, 'orders');
+            // Try without orderBy first in case index doesn't exist
+            let snapshot;
+            try {
+                const q = query(ordersRef, orderBy('createdAt', 'desc'));
+                snapshot = await getDocs(q);
+            } catch (indexError) {
+                console.warn('Index non disponible, chargement sans tri:', indexError);
+                snapshot = await getDocs(ordersRef);
+            }
+            state.orders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            console.log('Commandes chargées depuis Firebase:', state.orders.length, state.orders);
+        }
+        
+        // Only use demo if no Firebase orders AND not initialized
+        if (!firebaseInitialized && state.orders.length === 0) {
+            console.log('Mode démo, utilisation des données démo');
+            state.orders = demoOrders;
+        }
+        
+        // Always render, even if empty
+        console.log('Rendu des commandes:', state.orders.length);
+        renderOrdersAdmin();
+    } catch (error) {
+        console.error('Erreur chargement commandes:', error);
+        if (!firebaseInitialized) {
+            state.orders = demoOrders;
+        }
+        renderOrdersAdmin();
+    }
+}
+
+function renderOrdersAdmin(orders = state.orders) {
+    console.log('renderOrdersAdmin appelé avec', orders?.length, 'commandes');
+    
+    if (!elements.ordersTableBody) {
+        console.error('Element ordersTableBody non trouvé!');
+        return;
+    }
+    
+    if (!orders || orders.length === 0) {
+        elements.ordersTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #999;">Aucune commande pour le moment</td></tr>';
+        return;
+    }
+    
+    console.log('Génération du HTML pour', orders.length, 'commandes');
+    
+    elements.ordersTableBody.innerHTML = orders.map(order => {
+        const orderId = order.id || 'N/A';
+        const customerName = order.customer?.name || 'Client inconnu';
+        const customerPhone = order.customer?.phone || '';
+        const total = order.total || 0;
+        const status = order.status || 'pending';
+        const createdAt = order.createdAt;
+        
+        return `
+            <tr>
+                <td><strong title="${orderId}">${orderId.slice(0, 8)}...</strong></td>
+                <td>
+                    <div>${customerName}</div>
+                    <small style="color: #666;">${customerPhone}</small>
+                </td>
+                <td><strong>${formatPrice(total)}</strong></td>
+                <td>
+                    <select class="status-select" data-id="${orderId}" style="padding: 0.25rem 0.5rem; border-radius: 4px; border: 1px solid #ddd;">
+                        <option value="pending" ${status === 'pending' ? 'selected' : ''}>En attente</option>
+                        <option value="processing" ${status === 'processing' ? 'selected' : ''}>En traitement</option>
+                        <option value="shipped" ${status === 'shipped' ? 'selected' : ''}>Expédié</option>
+                        <option value="delivered" ${status === 'delivered' ? 'selected' : ''}>Livré</option>
+                        <option value="cancelled" ${status === 'cancelled' ? 'selected' : ''}>Annulé</option>
+                    </select>
+                </td>
+                <td>${formatDate(createdAt)}</td>
+                <td style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-sm btn-secondary btn-view-order" data-id="${orderId}">
+                        Voir
+                    </button>
+                    <button class="btn btn-sm btn-danger btn-delete-order" data-id="${orderId}">
+                        ✕
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+    
+    // View order handlers
+    document.querySelectorAll('.btn-view-order').forEach(btn => {
+        btn.addEventListener('click', () => openOrderModal(btn.dataset.id));
+    });
+    
+    // Delete order handlers
+    document.querySelectorAll('.btn-delete-order').forEach(btn => {
+        btn.addEventListener('click', () => deleteOrder(btn.dataset.id));
+    });
+    
+    // Status change handlers
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', (e) => updateOrderStatus(e.target.dataset.id, e.target.value));
+    });
+}
+
+function openOrderModal(orderId) {
+    const order = state.orders.find(o => o.id === orderId);
+    if (!order) return;
+    
+    state.editingOrder = order;
+    
+    document.getElementById('order-id').textContent = order.id;
+    document.getElementById('order-customer-name').textContent = order.customer.name;
+    document.getElementById('order-customer-phone').textContent = order.customer.phone;
+    document.getElementById('order-customer-email').textContent = order.customer.email || 'N/A';
+    document.getElementById('order-customer-address').textContent = order.customer.address;
+    document.getElementById('order-customer-wilaya').textContent = order.customer.wilaya;
+    document.getElementById('order-date').textContent = formatDate(order.createdAt);
+    document.getElementById('order-payment').textContent = order.paymentMethod === 'cod' ? 'Paiement à la livraison' : 'En ligne';
+    document.getElementById('order-status-select').value = order.status;
+    document.getElementById('order-notes').value = order.notes || '';
+    
+    document.getElementById('order-items-list').innerHTML = order.items.map(item => `
+        <div class="order-item-row">
+            <span>${item.name} x${item.quantity}</span>
+            <span>${formatPrice(item.subtotal)}</span>
+        </div>
+    `).join('');
+    
+    document.getElementById('order-subtotal').textContent = formatPrice(order.subtotal);
+    document.getElementById('order-shipping').textContent = formatPrice(order.shipping);
+    document.getElementById('order-total').textContent = formatPrice(order.total);
+    
+    elements.orderModalAdmin.classList.add('active');
+}
+
+function closeOrderModalFn() {
+    elements.orderModalAdmin.classList.remove('active');
+    state.editingOrder = null;
+}
+
+async function saveOrderChanges() {
+    if (!state.editingOrder) return;
+    
+    const newStatus = document.getElementById('order-status-select').value;
+    const newNotes = document.getElementById('order-notes').value;
+    
+    try {
+        if (firebaseInitialized) {
+            await updateDoc(doc(db, 'orders', state.editingOrder.id), {
+                status: newStatus,
+                notes: newNotes,
+                updatedAt: serverTimestamp()
+            });
+        } else {
+            const index = state.orders.findIndex(o => o.id === state.editingOrder.id);
+            state.orders[index].status = newStatus;
+            state.orders[index].notes = newNotes;
+        }
+        
+        showToast('Commande mise à jour');
+        closeOrderModalFn();
+        loadOrders();
+        loadDashboardData();
+    } catch (error) {
+        console.error('Erreur:', error);
+        showToast('Erreur lors de la mise à jour', 'error');
+    }
+}
+
+// Update order status directly from table
+async function updateOrderStatus(orderId, newStatus) {
+    try {
+        if (firebaseInitialized) {
+            await updateDoc(doc(db, 'orders', orderId), {
+                status: newStatus,
+                updatedAt: serverTimestamp()
+            });
+        } else {
+            const index = state.orders.findIndex(o => o.id === orderId);
+            if (index !== -1) state.orders[index].status = newStatus;
+        }
+        showToast('Statut mis à jour');
+        loadDashboardData();
+    } catch (error) {
+        console.error('Erreur:', error);
+        showToast('Erreur lors de la mise à jour', 'error');
+    }
+}
+
+// Delete order
+async function deleteOrder(orderId) {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer cette commande ?')) return;
+    
+    try {
+        if (firebaseInitialized) {
+            await deleteDoc(doc(db, 'orders', orderId));
+        } else {
+            state.orders = state.orders.filter(o => o.id !== orderId);
+        }
+        showToast('Commande supprimée');
+        loadOrders();
+        loadDashboardData();
+    } catch (error) {
+        console.error('Erreur:', error);
+        showToast('Erreur lors de la suppression', 'error');
+    }
+}
+
+function filterOrdersAdmin() {
+    const searchTerm = elements.searchOrdersAdmin.value.toLowerCase();
+    const filtered = state.orders.filter(o => 
+        o.customer.name.toLowerCase().includes(searchTerm) ||
+        o.customer.phone.includes(searchTerm) ||
+        o.id.toLowerCase().includes(searchTerm)
+    );
+    renderOrdersAdmin(filtered);
+}
+
+// =============================================
+// EXPORT FUNCTIONS
+// =============================================
+function exportToCSV() {
+    const headers = ['ID', 'Client', 'Téléphone', 'Email', 'Adresse', 'Wilaya', 'Total', 'Statut', 'Date'];
+    const rows = state.orders.map(o => [
+        o.id,
+        o.customer.name,
+        o.customer.phone,
+        o.customer.email || '',
+        o.customer.address,
+        o.customer.wilaya,
+        o.total,
+        getStatusLabel(o.status),
+        formatDate(o.createdAt)
+    ]);
+    
+    const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+    downloadFile(csv, 'commandes.csv', 'text/csv');
+}
+
+function exportToJSON() {
+    const json = JSON.stringify(state.orders, null, 2);
+    downloadFile(json, 'commandes.json', 'application/json');
+}
+
+function downloadFile(content, filename, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// =============================================
+// SETTINGS
+// =============================================
+async function handleSettingsSubmit(e) {
+    e.preventDefault();
+    
+    const settingsData = {
+        storeName: document.getElementById('setting-store-name').value,
+        slogan: document.getElementById('setting-slogan').value,
+        currency: document.getElementById('setting-currency').value,
+        shippingFee: parseInt(document.getElementById('setting-shipping').value),
+        freeShippingThreshold: parseInt(document.getElementById('setting-free-shipping').value)
+    };
+    
+    try {
+        if (firebaseInitialized) {
+            await updateDoc(doc(db, 'settings', 'general'), settingsData);
+        }
+        
+        state.settings = { ...state.settings, ...settingsData };
+        showToast('Paramètres enregistrés');
+    } catch (error) {
+        console.error('Erreur:', error);
+        showToast('Erreur lors de l\'enregistrement', 'error');
+    }
+}
+
+// =============================================
+// FILE UPLOAD HANDLING (Upload to Firebase Storage)
+// =============================================
+// Store file objects instead of base64
+let pendingImageFiles = [];
+let pendingVideoFiles = [];
+
+function handleImageUpload(e) {
+    const files = Array.from(e.target.files);
+    
+    files.forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        
+        // Store the file object for later upload
+        pendingImageFiles.push(file);
+        
+        // Create preview using object URL (not base64)
+        const previewUrl = URL.createObjectURL(file);
+        const index = pendingImageFiles.length - 1;
+        
+        elements.imagesPreview.innerHTML += `
+            <div class="media-item" data-index="${index}" data-pending="true">
+                <img src="${previewUrl}" alt="New image">
+                <span class="remove-media" data-type="new-image" data-index="${index}">✕</span>
+            </div>
+        `;
+    });
+}
+
+function handleVideoUpload(e) {
+    const files = Array.from(e.target.files);
+    
+    files.forEach(file => {
+        if (!file.type.startsWith('video/')) return;
+        
+        // Store the file object for later upload
+        pendingVideoFiles.push(file);
+        
+        // Create preview using object URL (not base64)
+        const previewUrl = URL.createObjectURL(file);
+        const index = pendingVideoFiles.length - 1;
+        
+        elements.videosPreview.innerHTML += `
+            <div class="media-item" data-index="${index}" data-pending="true">
+                <video src="${previewUrl}" muted></video>
+                <span class="remove-media" data-type="new-video" data-index="${index}">✕</span>
+            </div>
+        `;
+    });
+}
+
+// Upload a single file to Firebase Storage and return the download URL
+async function uploadFileToStorage(file, folder, productId) {
+    const timestamp = Date.now();
+    const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+    const filePath = `${folder}/${productId}/${timestamp}_${safeName}`;
+    const storageRef = ref(storage, filePath);
+    
+    await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(storageRef);
+    return downloadURL;
+}
+
+// Upload all pending files and return arrays of URLs
+async function uploadPendingFiles(productId) {
+    const imageUrls = [];
+    const videoUrls = [];
+    
+    // Upload images
+    for (const file of pendingImageFiles) {
+        try {
+            const url = await uploadFileToStorage(file, 'products', productId);
+            imageUrls.push(url);
+        } catch (error) {
+            console.error('Erreur upload image:', error);
+        }
+    }
+    
+    // Upload videos
+    for (const file of pendingVideoFiles) {
+        try {
+            const url = await uploadFileToStorage(file, 'products', productId);
+            videoUrls.push(url);
+        } catch (error) {
+            console.error('Erreur upload vidéo:', error);
+        }
+    }
+    
+    return { imageUrls, videoUrls };
+}
+
+// =============================================
+// EVENT LISTENERS
+// =============================================
+function initEventListeners() {
+    // Login
+    elements.loginForm.addEventListener('submit', handleLogin);
+    elements.logoutBtn.addEventListener('click', handleLogout);
+    
+    // Navigation
+    elements.navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToSection(link.dataset.section);
+        });
+    });
+    
+    // Mobile menu
+    elements.adminMenuToggle.addEventListener('click', () => {
+        elements.adminSidebar.classList.toggle('active');
+        elements.adminOverlay.classList.toggle('active');
+    });
+    
+    // Close menu when clicking overlay
+    elements.adminOverlay.addEventListener('click', () => {
+        elements.adminSidebar.classList.remove('active');
+        elements.adminOverlay.classList.remove('active');
+    });
+    
+    // Close menu when clicking nav link on mobile
+    elements.navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth <= 968) {
+                elements.adminSidebar.classList.remove('active');
+                elements.adminOverlay.classList.remove('active');
+            }
+        });
+    });
+    
+    // Products
+    elements.btnAddProduct.addEventListener('click', () => openProductModal());
+    elements.closeProductModal.addEventListener('click', closeProductModalFn);
+    elements.cancelProduct.addEventListener('click', closeProductModalFn);
+    elements.productForm.addEventListener('submit', handleProductSubmit);
+    elements.searchProductsAdmin.addEventListener('input', filterProductsAdmin);
+    
+    // Image/Video upload
+    elements.imagesUpload.addEventListener('click', () => elements.productImages.click());
+    elements.productImages.addEventListener('change', handleImageUpload);
+    elements.videosUpload.addEventListener('click', () => elements.productVideos.click());
+    elements.productVideos.addEventListener('change', handleVideoUpload);
+    
+    // Language tabs
+    document.querySelectorAll('.lang-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.lang-content').forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(`lang-content-${tab.dataset.lang}`).classList.add('active');
+        });
+    });
+    
+    // Remove media handlers (delegated)
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('remove-media')) {
+            const type = e.target.dataset.type;
+            const index = parseInt(e.target.dataset.index);
+            
+            if (type === 'new-image') {
+                state.uploadedImages.splice(index, 1);
+            } else if (type === 'new-video') {
+                state.uploadedVideos.splice(index, 1);
+            } else if (type === 'image' && state.editingProduct) {
+                state.editingProduct.images.splice(index, 1);
+            } else if (type === 'video' && state.editingProduct) {
+                state.editingProduct.videos.splice(index, 1);
+            }
+            
+            e.target.closest('.media-item').remove();
+        }
+    });
+    
+    // Orders
+    elements.closeOrderModal.addEventListener('click', closeOrderModalFn);
+    elements.closeOrderBtn.addEventListener('click', closeOrderModalFn);
+    elements.saveOrderChanges.addEventListener('click', saveOrderChanges);
+    elements.searchOrdersAdmin.addEventListener('input', filterOrdersAdmin);
+    elements.exportCsv.addEventListener('click', exportToCSV);
+    elements.exportJson.addEventListener('click', exportToJSON);
+    
+    // Settings
+    elements.settingsForm.addEventListener('submit', handleSettingsSubmit);
+    
+    // Close modals on escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeProductModalFn();
+            closeOrderModalFn();
+        }
+    });
+    
+    // Close modals on overlay click
+    elements.productModalAdmin.addEventListener('click', (e) => {
+        if (e.target === elements.productModalAdmin) closeProductModalFn();
+    });
+    
+    elements.orderModalAdmin.addEventListener('click', (e) => {
+        if (e.target === elements.orderModalAdmin) closeOrderModalFn();
+    });
+}
+
+// =============================================
+// INITIALIZATION
+// =============================================
+async function init() {
+    console.log('🌸 ScentHaven Admin - Votre identité, en parfum');
+    
+    initEventListeners();
+    
+    if (firebaseInitialized) {
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                state.user = user;
+                showAdminPanel();
+            } else {
+                elements.loginPage.style.display = 'flex';
+                elements.adminPanel.style.display = 'none';
+            }
+        });
+    } else {
+        // Demo mode - show login
+        elements.loginPage.style.display = 'flex';
+        console.log('Mode démo actif. Utilisez: admin@maisonarome.dz / admin123');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', init);
