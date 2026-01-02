@@ -3,53 +3,14 @@
  * "Votre identité, en parfum"
  */
 
-// Firebase imports
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
-import { 
-    getFirestore, 
-    collection, 
-    getDocs, 
-    getDoc,
-    doc, 
-    addDoc, 
-    updateDoc,
-    query, 
-    orderBy, 
-    where,
-    serverTimestamp 
-} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
-import { 
-    getStorage, 
-    ref, 
-    getDownloadURL 
-} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js';
 
-// =============================================
-// FIREBASE CONFIGURATION
-// =============================================
-// IMPORTANT: Remplacez ces valeurs par votre configuration Firebase
-const firebaseConfig = {
-    apiKey: "AIzaSyCQcPgvlB53XXPcogA4RuN4p-wZVrV3NVI",
-    authDomain: "selekni-e4dd4.firebaseapp.com",
-    projectId: "selekni-e4dd4",
-    storageBucket: "selekni-e4dd4.firebasestorage.app",
-    messagingSenderId: "80908472031",
-    appId: "1:80908472031:web:843bf19076c927e2ca236a"
-};
-
-// Initialize Firebase
-let app, db, storage;
-let firebaseInitialized = false;
-
-try {
-    app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-    storage = getStorage(app);
-    firebaseInitialized = true;
-    console.log('Firebase initialisé avec succès');
-} catch (error) {
-    console.warn('Firebase non configuré, utilisation des données locales');
-}
+// Supabase configuration
+const SUPABASE_URL = 'https://ndzgzrfqncehswafwtmb.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kemd6cmZxbmNlaHN3YWZ3dG1iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5MzE5NzAsImV4cCI6MjA4MjUwNzk3MH0.nhf3iynVsvKQ7TACjc5dYPb6EbJgg0iucQbwKvR9ZE8';
+const supabaseClient = typeof window !== 'undefined' && window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+const supabase = supabaseClient;
 
 // =============================================
 // TRANSLATIONS (FR/AR)
@@ -74,6 +35,18 @@ const translations = {
         "filter.availability.all": "Disponibilité",
         "filter.availability.inStock": "En stock",
         "filter.availability.outOfStock": "Rupture",
+        "filter.availability.bottle": "Bouteille scellée",
+        "filter.availability.decant": "Par ML",
+        "product.bottle": "Bouteille",
+        "product.decant": "Par ML",
+        "product.mlRemaining": "ml restants",
+        "product.mlAvailable": "ml disponibles",
+        "product.chooseSize": "Choisir la taille :",
+        "product.choosePurchaseType": "Choisir le type d'achat :",
+        "product.buyByMl": "Acheter par ML",
+        "product.buyBottle": "Acheter la bouteille",
+        "product.bottlePrice": "Prix bouteille",
+        "product.startingFrom": "À partir de",
         "sort.default": "Trier par",
         "sort.priceAsc": "Prix croissant",
         "sort.priceDesc": "Prix décroissant",
@@ -166,6 +139,18 @@ const translations = {
         "filter.availability.all": "التوفر",
         "filter.availability.inStock": "متوفر",
         "filter.availability.outOfStock": "غير متوفر",
+        "filter.availability.bottle": "زجاجة مختومة",
+        "filter.availability.decant": "بالمل",
+        "product.bottle": "زجاجة",
+        "product.decant": "بالمل",
+        "product.mlRemaining": "مل متبقي",
+        "product.mlAvailable": "مل متوفر",
+        "product.chooseSize": "اختر الحجم:",
+        "product.choosePurchaseType": "اختر نوع الشراء:",
+        "product.buyByMl": "شراء بالمل",
+        "product.buyBottle": "شراء الزجاجة",
+        "product.bottlePrice": "سعر الزجاجة",
+        "product.startingFrom": "ابتداءً من",
         "sort.default": "ترتيب حسب",
         "sort.priceAsc": "السعر تصاعدي",
         "sort.priceDesc": "السعر تنازلي",
@@ -711,14 +696,32 @@ async function loadProducts() {
     elements.productsGrid.innerHTML = '';
     
     try {
-        if (firebaseInitialized) {
-            const productsRef = collection(db, 'products');
-            const snapshot = await getDocs(productsRef);
-            state.products = snapshot.docs.map(doc => fixProductImages({ ...doc.data(), id: doc.id }));
+        // Load from Supabase
+        if (supabase) {
+            const { data, error } = await supabase
+                .from('products')
+                .select('*')
+                .order('name_fr', { ascending: true });
+            
+            if (error) throw error;
+            
+            if (data && data.length > 0) {
+                // Map Supabase fields to frontend fields
+                state.products = data.map(item => ({
+                    ...item,
+                    nameFr: item.name_fr,
+                    nameAr: item.name_ar,
+                    descriptionFr: item.description_fr,
+                    descriptionAr: item.description_ar,
+                }));
+                console.log('Produits chargés depuis Supabase');
+            }
         }
         
+        // Fallback to initialProducts if no data
         if (state.products.length === 0) {
             state.products = initialProducts.map(fixProductImages);
+            console.log('Produits chargés depuis les données locales (fallback)');
         }
         
         renderProducts(state.products);
@@ -734,13 +737,52 @@ async function loadProducts() {
 function renderProducts(products) {
     elements.productsGrid.innerHTML = products.map(product => {
         const name = state.currentLang === 'fr' ? (product.nameFr || product.name || 'Produit') : (product.nameAr || product.name || 'منتج');
-        const stockStatus = (product.stock || 0) > 5 ? 'in-stock' : (product.stock || 0) > 0 ? 'low-stock' : 'out-of-stock';
-        const stockText = (product.stock || 0) > 5 ? t('product.inStock') : (product.stock || 0) > 0 ? t('product.lowStock') : t('product.outOfStock');
         const videos = getValidVideoUrls(product.videos);
         const hasVideo = videos.length > 0;
         const hasImage = product.images && product.images.length > 0;
         const defaultImage = './assets/images/placeholder.svg';
         const mainImage = hasImage ? product.images[0] : defaultImage;
+        
+        // Determine stock status based on sale type
+        const isDecant = product.sale_type === 'decant';
+        const isBoth = product.sale_type === 'both';
+        const isBottle = product.sale_type === 'bottle';
+        const remainingMl = product.remaining_ml || 0;
+        const stock = product.stock || 0;
+        const bottleStock = product.bottle_stock || 0;
+        
+        let stockStatus, stockText, isOutOfStock;
+        if (isBoth) {
+            // For 'both' type: check both ML and bottle stock
+            const mlAvailable = remainingMl > 0;
+            const bottleAvailable = bottleStock > 0;
+            isOutOfStock = !mlAvailable && !bottleAvailable;
+            stockStatus = (mlAvailable || bottleAvailable) ? (remainingMl > 20 || bottleStock > 2 ? 'in-stock' : 'low-stock') : 'out-of-stock';
+            stockText = isOutOfStock ? t('product.outOfStock') : `${remainingMl} ML + ${bottleStock} ${t('product.bottle')}`;
+        } else if (isDecant) {
+            isOutOfStock = remainingMl <= 0;
+            stockStatus = remainingMl > 20 ? 'in-stock' : remainingMl > 0 ? 'low-stock' : 'out-of-stock';
+            stockText = isOutOfStock ? t('product.outOfStock') : `${remainingMl} ${t('product.mlRemaining')}`;
+        } else {
+            isOutOfStock = stock <= 0;
+            stockStatus = stock > 5 ? 'in-stock' : stock > 0 ? 'low-stock' : 'out-of-stock';
+            stockText = stock > 5 ? t('product.inStock') : stock > 0 ? t('product.lowStock') : t('product.outOfStock');
+        }
+        
+        // Price display
+        const priceDisplay = (isDecant || isBoth)
+            ? `${t('product.startingFrom')} ${formatPrice((product.price_per_ml || Math.round(product.price / 100)) * 10)}`
+            : formatPrice(product.price || 0);
+        
+        // Sale type badge
+        let saleTypeBadge;
+        if (isBoth) {
+            saleTypeBadge = `<span class="product-badge both-badge">${t('product.decant')} + ${t('product.bottle')}</span>`;
+        } else if (isDecant) {
+            saleTypeBadge = `<span class="product-badge decant-badge">${t('product.decant')}</span>`;
+        } else {
+            saleTypeBadge = `<span class="product-badge bottle-badge">${t('product.bottle')}</span>`;
+        }
         
         return `
             <article class="product-card" data-id="${product.id}">
@@ -750,8 +792,8 @@ function renderProducts(products) {
                             ? `<video class="product-media product-media--video" src="${videos[0]}" muted autoplay loop playsinline poster="${mainImage}"></video>`
                             : `<img class="product-media" src="${mainImage}" alt="${name}" loading="lazy">`
                     }
-                    ${product.stock === 0 ? '<span class="product-badge out-of-stock">' + t('product.outOfStock') + '</span>' : ''}
-                    ${hasVideo ? '<span class="product-badge">Vidéo</span>' : ''}
+                    ${isOutOfStock ? '<span class="product-badge out-of-stock">' + t('product.outOfStock') + '</span>' : saleTypeBadge}
+                    ${hasVideo ? '<span class="product-badge video-badge">Vidéo</span>' : ''}
                     <div class="product-actions-overlay">
                         <button class="product-action-btn btn-quick-view" data-id="${product.id}" aria-label="Voir le produit">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -759,7 +801,7 @@ function renderProducts(products) {
                                 <circle cx="12" cy="12" r="3"></circle>
                             </svg>
                         </button>
-                        <button class="product-action-btn btn-add-cart-quick" data-id="${product.id}" ${product.stock === 0 ? 'disabled' : ''} aria-label="Ajouter au panier">
+                        <button class="product-action-btn btn-add-cart-quick" data-id="${product.id}" ${isOutOfStock ? 'disabled' : ''} aria-label="Ajouter au panier">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                                 <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -771,7 +813,7 @@ function renderProducts(products) {
                 <div class="product-info">
                     <span class="product-brand">${product.brand || ''}</span>
                     <h3 class="product-name">${name}</h3>
-                    <p class="product-price">${formatPrice(product.price || 0)}</p>
+                    <p class="product-price">${priceDisplay}</p>
                     <div class="stock-indicator ${stockStatus}">
                         <span class="dot"></span>
                         <span>${stockText}</span>
@@ -792,7 +834,13 @@ function renderProducts(products) {
     document.querySelectorAll('.btn-add-cart-quick').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            addToCart(btn.dataset.id, 1);
+            const product = state.products.find(p => p.id === btn.dataset.id);
+            // For decant products, open modal to select size
+            if (product && product.sale_type === 'decant') {
+                openProductModal(btn.dataset.id);
+            } else {
+                addToCart(btn.dataset.id, 1);
+            }
         });
     });
     
@@ -830,9 +878,23 @@ function filterAndSortProducts() {
     // Availability filter
     const availFilter = elements.filterAvailability.value;
     if (availFilter === 'in-stock') {
-        filtered = filtered.filter(p => p.stock > 0);
+        filtered = filtered.filter(p => {
+            if (p.sale_type === 'decant') {
+                return (p.remaining_ml || 0) > 0;
+            }
+            return p.stock > 0;
+        });
     } else if (availFilter === 'out-of-stock') {
-        filtered = filtered.filter(p => p.stock === 0);
+        filtered = filtered.filter(p => {
+            if (p.sale_type === 'decant') {
+                return (p.remaining_ml || 0) <= 0;
+            }
+            return p.stock === 0;
+        });
+    } else if (availFilter === 'bottle') {
+        filtered = filtered.filter(p => p.sale_type === 'bottle');
+    } else if (availFilter === 'decant') {
+        filtered = filtered.filter(p => p.sale_type === 'decant');
     }
     
     // Sort
@@ -853,30 +915,208 @@ function filterAndSortProducts() {
 // =============================================
 // PRODUCT MODAL
 // =============================================
+function updateSizeBtnStyle(btn, isSelected) {
+    if (isSelected) {
+        btn.classList.add('selected');
+        btn.dataset.selected = 'true';
+    } else {
+        btn.classList.remove('selected');
+        btn.dataset.selected = 'false';
+    }
+}
+
 function openProductModal(productId) {
     const product = state.products.find(p => p.id === productId);
     if (!product) return;
     
     state.currentProduct = product;
+    state.selectedSize = null; // Reset selected size
+    state.selectedPurchaseType = null; // Reset purchase type for 'both' products
     
     const name = state.currentLang === 'fr' ? (product.nameFr || product.name || 'Produit') : (product.nameAr || product.name || 'منتج');
     const description = state.currentLang === 'fr' ? (product.descriptionFr || '') : (product.descriptionAr || '');
-    const stock = product.stock || 0;
-    const stockStatus = stock > 5 ? t('product.inStock') : stock > 0 ? t('product.lowStock') : t('product.outOfStock');
     const hasImage = product.images && product.images.length > 0;
     const defaultImage = './assets/images/placeholder.svg';
     const mainImage = hasImage ? product.images[0] : defaultImage;
     
+    // Determine sale type
+    const isDecant = product.sale_type === 'decant';
+    const isBoth = product.sale_type === 'both';
+    const isBottle = product.sale_type === 'bottle';
+    const remainingMl = product.remaining_ml || 0;
+    const stock = product.stock || 0;
+    const bottleStock = product.bottle_stock || 0;
+    const pricePerMl = product.price_per_ml || Math.round(product.price / 100);
+    const availableSizes = product.available_sizes || [10];
+    
+    // Stock status
+    let stockStatus, isOutOfStock;
+    if (isBoth) {
+        const mlAvailable = remainingMl > 0;
+        const bottleAvailable = bottleStock > 0;
+        isOutOfStock = !mlAvailable && !bottleAvailable;
+        stockStatus = isOutOfStock ? t('product.outOfStock') : `${remainingMl} ML + ${bottleStock} ${t('product.bottle')}`;
+    } else if (isDecant) {
+        isOutOfStock = remainingMl <= 0;
+        stockStatus = isOutOfStock ? t('product.outOfStock') : `${remainingMl} ${t('product.mlAvailable')}`;
+    } else {
+        isOutOfStock = stock <= 0;
+        stockStatus = stock > 5 ? t('product.inStock') : stock > 0 ? t('product.lowStock') : t('product.outOfStock');
+    }
+    
     elements.modalBrand.textContent = product.brand || '';
     elements.modalName.textContent = name;
-    elements.modalPrice.textContent = formatPrice(product.price || 0);
     elements.modalDescription.textContent = description;
     elements.modalSku.textContent = product.sku || '';
     elements.modalStock.textContent = stockStatus;
-    elements.qtyInput.value = 1;
-    elements.qtyInput.max = stock;
     
-    elements.btnAddToCart.disabled = stock === 0;
+    // Size selector container
+    const sizeSelectorContainer = document.getElementById('size-selector-container');
+    const qtyContainer = document.getElementById('qty-container');
+    
+    if (isBoth && sizeSelectorContainer) {
+        // Show purchase type selector (ML or Bottle)
+        sizeSelectorContainer.style.display = 'block';
+        if (qtyContainer) qtyContainer.style.display = 'none';
+        
+        const mlAvailable = remainingMl > 0;
+        const bottleAvailable = bottleStock > 0;
+        const validSizes = availableSizes.filter(size => size <= remainingMl);
+        
+        sizeSelectorContainer.innerHTML = `
+            <label style="font-weight: 600; margin-bottom: 0.5rem; display: block;">${t('product.choosePurchaseType')}</label>
+            <div class="purchase-type-selector" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <button type="button" class="purchase-type-btn ${mlAvailable ? '' : 'disabled'}" data-type="ml" ${!mlAvailable ? 'disabled' : ''}>
+                    ${t('product.buyByMl')} ${mlAvailable ? `(${remainingMl} ML)` : `(${t('product.outOfStock')})`}
+                </button>
+                <button type="button" class="purchase-type-btn ${bottleAvailable ? '' : 'disabled'}" data-type="bottle" ${!bottleAvailable ? 'disabled' : ''}>
+                    ${t('product.buyBottle')} ${bottleAvailable ? `(${bottleStock})` : `(${t('product.outOfStock')})`}
+                </button>
+            </div>
+            <div id="ml-size-options" style="display: none;">
+                <label style="font-weight: 600; margin-bottom: 0.5rem; display: block;">${t('product.chooseSize')}</label>
+                <div class="size-options" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    ${validSizes.map((size, i) => `
+                        <button type="button" class="size-btn" data-size="${size}" data-selected="false">
+                            ${size}ml - ${formatPrice(pricePerMl * size)}
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+            <div id="bottle-qty-options" style="display: none;">
+                <p style="font-size: 1.1rem; color: var(--color-gold);">${t('product.bottlePrice')}: ${formatPrice(product.price)}</p>
+            </div>
+        `;
+        
+        // Default: select first available option
+        state.selectedPurchaseType = mlAvailable ? 'ml' : (bottleAvailable ? 'bottle' : null);
+        
+        // Purchase type button handlers
+        document.querySelectorAll('.purchase-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.disabled) return;
+                
+                document.querySelectorAll('.purchase-type-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                
+                state.selectedPurchaseType = btn.dataset.type;
+                const mlOptions = document.getElementById('ml-size-options');
+                const bottleOptions = document.getElementById('bottle-qty-options');
+                
+                if (btn.dataset.type === 'ml') {
+                    mlOptions.style.display = 'block';
+                    bottleOptions.style.display = 'none';
+                    // Select first size by default
+                    const firstSizeBtn = document.querySelector('.size-btn');
+                    if (firstSizeBtn) {
+                        firstSizeBtn.click();
+                    }
+                } else {
+                    mlOptions.style.display = 'none';
+                    bottleOptions.style.display = 'block';
+                    state.selectedSize = null;
+                    elements.modalPrice.textContent = formatPrice(product.price);
+                }
+                
+                elements.btnAddToCart.disabled = false;
+            });
+        });
+        
+        // Size button handlers for ML
+        document.querySelectorAll('.size-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.size-btn').forEach(b => {
+                    b.dataset.selected = 'false';
+                    updateSizeBtnStyle(b, false);
+                });
+                btn.dataset.selected = 'true';
+                updateSizeBtnStyle(btn, true);
+                
+                state.selectedSize = parseInt(btn.dataset.size);
+                elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
+            });
+        });
+        
+        // Auto-select first available type
+        const firstAvailableBtn = document.querySelector('.purchase-type-btn:not([disabled])');
+        if (firstAvailableBtn) {
+            firstAvailableBtn.click();
+        }
+        
+        elements.btnAddToCart.disabled = isOutOfStock;
+        
+    } else if (isDecant && sizeSelectorContainer) {
+        // Show size selector, hide quantity
+        sizeSelectorContainer.style.display = 'block';
+        if (qtyContainer) qtyContainer.style.display = 'none';
+        
+        // Filter sizes based on remaining ML
+        const validSizes = availableSizes.filter(size => size <= remainingMl);
+        
+        sizeSelectorContainer.innerHTML = `
+            <label style="font-weight: 600; margin-bottom: 0.5rem; display: block;">${t('product.chooseSize')}</label>
+            <div class="size-options" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                ${validSizes.map((size, i) => `
+                    <button type="button" class="size-btn" data-size="${size}" data-selected="${i === 0 ? 'true' : 'false'}">
+                        ${size}ml - ${formatPrice(pricePerMl * size)}
+                    </button>
+                `).join('')}
+            </div>
+        `;
+        
+        // Set default selected size
+        state.selectedSize = validSizes[0] || 10;
+        elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
+        
+        // Apply initial styles and add click handlers for size buttons
+        document.querySelectorAll('.size-btn').forEach(btn => {
+            // Apply initial style based on data-selected
+            updateSizeBtnStyle(btn, btn.dataset.selected === 'true');
+            
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.size-btn').forEach(b => {
+                    b.dataset.selected = 'false';
+                    updateSizeBtnStyle(b, false);
+                });
+                btn.dataset.selected = 'true';
+                updateSizeBtnStyle(btn, true);
+                
+                state.selectedSize = parseInt(btn.dataset.size);
+                elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
+            });
+        });
+        
+        elements.btnAddToCart.disabled = validSizes.length === 0;
+    } else {
+        // Bottle sale - show quantity, hide size selector
+        if (sizeSelectorContainer) sizeSelectorContainer.style.display = 'none';
+        if (qtyContainer) qtyContainer.style.display = 'flex';
+        
+        elements.modalPrice.textContent = formatPrice(product.price || 0);
+        elements.qtyInput.value = 1;
+        elements.qtyInput.max = stock;
+        elements.btnAddToCart.disabled = isOutOfStock;
+    }
     
     // Gallery
     elements.galleryMainImg.src = mainImage;
@@ -927,18 +1167,59 @@ function closeProductModal() {
 // =============================================
 // CART FUNCTIONS
 // =============================================
-function addToCart(productId, quantity = 1) {
+function addToCart(productId, quantity = 1, selectedSize = null, purchaseType = null) {
     const product = state.products.find(p => p.id === productId);
-    if (!product || product.stock === 0) return;
+    if (!product) return;
     
-    const existingItem = state.cart.find(item => item.id === productId);
+    const isDecant = product.sale_type === 'decant';
+    const isBoth = product.sale_type === 'both';
+    const remainingMl = product.remaining_ml || 0;
+    const stock = product.stock || 0;
+    const bottleStock = product.bottle_stock || 0;
+    
+    // For 'both' type, determine if buying ML or bottle based on purchaseType or state
+    const buyingMl = isBoth ? (purchaseType === 'ml' || state.selectedPurchaseType === 'ml') : isDecant;
+    const buyingBottle = isBoth ? (purchaseType === 'bottle' || state.selectedPurchaseType === 'bottle') : !isDecant;
+    
+    // Check availability
+    if (buyingMl && remainingMl <= 0) return;
+    if (buyingBottle && !isBoth && stock <= 0) return;
+    if (buyingBottle && isBoth && bottleStock <= 0) return;
+    
+    // For ML purchases, use selectedSize from state if not provided
+    const size = buyingMl ? (selectedSize || state.selectedSize || 10) : null;
+    
+    // Create unique cart item ID
+    let cartItemId;
+    if (buyingMl) {
+        cartItemId = `${productId}-${size}ml`;
+    } else if (isBoth) {
+        cartItemId = `${productId}-bottle`;
+    } else {
+        cartItemId = productId;
+    }
+    
+    const existingItem = state.cart.find(item => item.cartItemId === cartItemId);
+    const maxStock = buyingBottle && isBoth ? bottleStock : stock;
     
     if (existingItem) {
-        existingItem.quantity = Math.min(existingItem.quantity + quantity, product.stock);
+        if (buyingMl) {
+            // For ML, check if we have enough
+            const totalMl = (existingItem.quantity + 1) * size;
+            if (totalMl <= remainingMl) {
+                existingItem.quantity += 1;
+            }
+        } else {
+            existingItem.quantity = Math.min(existingItem.quantity + quantity, maxStock);
+        }
     } else {
         state.cart.push({
+            cartItemId: cartItemId,
             id: productId,
-            quantity: Math.min(quantity, product.stock)
+            quantity: buyingMl ? 1 : Math.min(quantity, maxStock),
+            size: size, // ML size for decant/both products buying ML
+            isDecant: buyingMl, // true if buying by ML
+            isBothBottle: isBoth && buyingBottle // true if buying bottle from 'both' type product
         });
     }
     
@@ -950,19 +1231,28 @@ function addToCart(productId, quantity = 1) {
     setTimeout(() => elements.cartCount.style.transform = '', 200);
 }
 
-function removeFromCart(productId) {
-    state.cart = state.cart.filter(item => item.id !== productId);
+function removeFromCart(cartItemId) {
+    state.cart = state.cart.filter(item => item.cartItemId !== cartItemId);
     updateCart();
 }
 
-function updateCartItemQuantity(productId, delta) {
-    const item = state.cart.find(i => i.id === productId);
-    const product = state.products.find(p => p.id === productId);
+function updateCartItemQuantity(cartItemId, delta) {
+    const item = state.cart.find(i => i.cartItemId === cartItemId);
+    if (!item) return;
     
-    if (item && product) {
+    const product = state.products.find(p => p.id === item.id);
+    if (!product) return;
+    
+    if (item.isDecant) {
+        const newQty = item.quantity + delta;
+        const totalMl = newQty * item.size;
+        if (newQty >= 1 && totalMl <= (product.remaining_ml || 0)) {
+            item.quantity = newQty;
+        }
+    } else {
         item.quantity = Math.max(1, Math.min(item.quantity + delta, product.stock));
-        updateCart();
     }
+    updateCart();
 }
 
 function updateCart() {
@@ -982,7 +1272,19 @@ function updateCart() {
             if (!product) return '';
             
             const name = state.currentLang === 'fr' ? product.nameFr : product.nameAr;
-            const itemTotal = product.price * item.quantity;
+            
+            // Calculate price based on sale type
+            let itemPrice, itemTotal, sizeLabel;
+            if (item.isDecant && item.size) {
+                const pricePerMl = product.price_per_ml || Math.round(product.price / 100);
+                itemPrice = pricePerMl * item.size;
+                itemTotal = itemPrice * item.quantity;
+                sizeLabel = `${item.size}ml`;
+            } else {
+                itemPrice = product.price;
+                itemTotal = itemPrice * item.quantity;
+                sizeLabel = '';
+            }
             subtotal += itemTotal;
             
             return `
@@ -991,13 +1293,13 @@ function updateCart() {
                         <img src="${product.images[0]}" alt="${name}">
                     </div>
                     <div class="cart-item-details">
-                        <h4 class="cart-item-name">${name}</h4>
-                        <p class="cart-item-price">${formatPrice(product.price)}</p>
+                        <h4 class="cart-item-name">${name}${sizeLabel ? ` <span style="color: var(--color-gold); font-size: 0.85em;">(${sizeLabel})</span>` : ''}</h4>
+                        <p class="cart-item-price">${formatPrice(itemPrice)}</p>
                         <div class="cart-item-controls">
-                            <button class="cart-qty-btn" data-id="${item.id}" data-action="minus">-</button>
+                            <button class="cart-qty-btn" data-id="${item.cartItemId}" data-action="minus">-</button>
                             <span class="cart-item-qty">${item.quantity}</span>
-                            <button class="cart-qty-btn" data-id="${item.id}" data-action="plus">+</button>
-                            <button class="cart-item-remove" data-id="${item.id}">
+                            <button class="cart-qty-btn" data-id="${item.cartItemId}" data-action="plus">+</button>
+                            <button class="cart-item-remove" data-id="${item.cartItemId}">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="3 6 5 6 21 6"></polyline>
                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -1084,12 +1386,24 @@ function openCheckout() {
         if (!product) return '';
         
         const name = state.currentLang === 'fr' ? product.nameFr : product.nameAr;
-        const itemTotal = product.price * item.quantity;
+        
+        // Calculate price based on sale type
+        let itemPrice, itemTotal, displayName;
+        if (item.isDecant && item.size) {
+            const pricePerMl = product.price_per_ml || Math.round(product.price / 100);
+            itemPrice = pricePerMl * item.size;
+            itemTotal = itemPrice * item.quantity;
+            displayName = `${name} (${item.size}ml)`;
+        } else {
+            itemPrice = product.price;
+            itemTotal = itemPrice * item.quantity;
+            displayName = name;
+        }
         checkoutSubtotal += itemTotal;
         
         return `
             <div class="order-line">
-                <span>${name} x${item.quantity}</span>
+                <span>${displayName} x${item.quantity}</span>
                 <span>${formatPrice(itemTotal)}</span>
             </div>
         `;
@@ -1125,12 +1439,23 @@ async function submitOrder(e) {
         },
         items: state.cart.map(item => {
             const product = state.products.find(p => p.id === item.id);
+            let itemPrice, itemName;
+            if (item.isDecant && item.size) {
+                const pricePerMl = product.price_per_ml || Math.round(product.price / 100);
+                itemPrice = pricePerMl * item.size;
+                itemName = `${product.nameFr} (${item.size}ml)`;
+            } else {
+                itemPrice = product.price;
+                itemName = product.nameFr;
+            }
             return {
                 productId: item.id,
-                name: product.nameFr,
-                price: product.price,
+                name: itemName,
+                price: itemPrice,
                 quantity: item.quantity,
-                subtotal: product.price * item.quantity
+                subtotal: itemPrice * item.quantity,
+                size: item.size || null,
+                isDecant: item.isDecant || false
             };
         }),
         subtotal: checkoutSubtotal,
@@ -1145,11 +1470,25 @@ async function submitOrder(e) {
     orderData.total = orderData.subtotal + orderData.shipping;
     
     try {
-        if (firebaseInitialized) {
-            await addDoc(collection(db, 'orders'), {
-                ...orderData,
-                createdAt: serverTimestamp()
-            });
+        if (supabase) {
+            const { error } = await supabase
+                .from('orders')
+                .insert({
+                    customer_name: orderData.customer.name,
+                    customer_phone: orderData.customer.phone,
+                    customer_address: orderData.customer.address,
+                    wilaya: orderData.customer.wilaya,
+                    subtotal: orderData.subtotal,
+                    shipping_fee: orderData.shipping,
+                    total_amount: orderData.total,
+                    payment_method: orderData.paymentMethod,
+                    notes: orderData.notes,
+                    status: 'pending',
+                    items: orderData.items
+                });
+            
+            if (error) throw error;
+            console.log('Commande enregistrée dans Supabase');
         }
         
         // Clear cart
@@ -1560,9 +1899,44 @@ function initMagneticButtons() {
 // =============================================
 // INITIALIZATION
 // =============================================
+async function loadSettings() {
+    try {
+        if (supabase) {
+            const { data, error } = await supabase
+                .from('settings')
+                .select('*')
+                .eq('id', 'general')
+                .single();
+            
+            if (error) throw error;
+            
+            if (data) {
+                state.settings = {
+                    storeName: data.store_name,
+                    slogan: data.slogan,
+                    currency: data.currency,
+                    shippingFee: data.shipping_fee,
+                    freeShippingThreshold: data.free_shipping_threshold,
+                    logoUrl: data.logo_url
+                };
+                console.log('Paramètres chargés depuis Supabase');
+                
+                // Mettre à jour le slogan dans le header si nécessaire
+                const sloganEl = document.querySelector('.header-top .slogan');
+                if (sloganEl && data.slogan) {
+                    sloganEl.textContent = data.slogan;
+                }
+            }
+        }
+    } catch (error) {
+        console.warn('Erreur chargement paramètres Supabase:', error);
+    }
+}
+
 async function init() {
     console.log('🌸 ScentHaven - Votre identité, en parfum');
     
+    await loadSettings();
     updateTranslations();
     initEventListeners();
     await loadProducts();

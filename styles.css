@@ -21,6 +21,9 @@
     --color-accent: #ffffff;
     --color-accent-hover: #e0e0e0;
     
+    /* Couleur dorée pour les sélections */
+    --color-gold: #c9a962;
+    
     /* Couleurs fonctionnelles */
     --color-success: #000000;
     --color-error: #000000;
@@ -241,7 +244,7 @@ ul, ol {
 }
 
 .logo img {
-    height: 50px;
+    height: 70px;
     width: auto;
 }
 
@@ -903,6 +906,23 @@ ul, ol {
     background: var(--color-grey);
 }
 
+.product-badge.decant-badge {
+    background: linear-gradient(135deg, #c9a227, #d4af37);
+    color: #000;
+}
+
+.product-badge.bottle-badge {
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    color: #fff;
+}
+
+.product-badge.video-badge {
+    top: auto;
+    bottom: var(--spacing-sm);
+    left: var(--spacing-sm);
+    background: rgba(0, 0, 0, 0.7);
+}
+
 .product-actions-overlay {
     position: absolute;
     bottom: 0;
@@ -1205,6 +1225,66 @@ ul, ol {
 }
 
 /* Quantity Selector */
+/* Size Selector for Decant Products */
+.size-btn {
+    padding: 0.75rem 1.25rem;
+    border: 2px solid #ddd;
+    background: white;
+    color: #333;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.size-btn:hover {
+    border-color: var(--color-gold);
+}
+
+.size-btn.selected,
+.size-btn[data-selected="true"] {
+    border: 2px solid var(--color-gold) !important;
+    background: var(--color-gold) !important;
+    color: white !important;
+}
+
+/* Purchase Type Selector for Both Products */
+.purchase-type-btn {
+    padding: 0.75rem 1.25rem;
+    border: 2px solid #ddd;
+    background: white;
+    color: #333;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+    flex: 1;
+    text-align: center;
+}
+
+.purchase-type-btn:hover:not(.disabled) {
+    border-color: var(--color-gold);
+}
+
+.purchase-type-btn.selected {
+    border: 2px solid var(--color-gold) !important;
+    background: var(--color-gold) !important;
+    color: white !important;
+}
+
+.purchase-type-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f5f5f5;
+}
+
+/* Both badge */
+.product-badge.both-badge {
+    background: linear-gradient(135deg, var(--color-gold), #8B4513);
+    color: white;
+    font-size: 0.7rem;
+}
+
 .quantity-selector {
     display: flex;
     align-items: center;

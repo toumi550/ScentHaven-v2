@@ -14,6 +14,9 @@
     <!-- Styles -->
     <link rel="stylesheet" href="styles.css">
     
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="./assets/images/logo.png">
     
@@ -856,20 +859,34 @@
                 
                 <div class="dashboard-stats">
                     <div class="stat-card">
-                        <h3>Chiffre d'affaires</h3>
+                        <h3>Chiffre d'affaires total</h3>
                         <div class="value" id="stat-revenue">0 DZD</div>
                         <div class="trend up">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
                                 <polyline points="17 6 23 6 23 12"></polyline>
                             </svg>
-                            Ce mois
+                            Total
                         </div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>CA Livré</h3>
+                        <div class="value" id="stat-revenue-delivered">0 DZD</div>
+                        <small style="color: var(--color-grey);">Commandes livrées</small>
                     </div>
                     <div class="stat-card">
                         <h3>Commandes</h3>
                         <div class="value" id="stat-orders">0</div>
+                        <small style="color: var(--color-grey);"><span id="stat-orders-pending">0</span> en attente</small>
                     </div>
+                    <div class="stat-card">
+                        <h3>Livrées</h3>
+                        <div class="value" id="stat-orders-delivered">0</div>
+                        <small style="color: var(--color-grey);"><span id="stat-delivery-rate">0</span>% taux livraison</small>
+                    </div>
+                </div>
+                
+                <div class="dashboard-stats" style="margin-top: 1.5rem;">
                     <div class="stat-card">
                         <h3>Panier moyen</h3>
                         <div class="value" id="stat-avg">0 DZD</div>
@@ -877,6 +894,17 @@
                     <div class="stat-card">
                         <h3>Produits</h3>
                         <div class="value" id="stat-products">0</div>
+                        <small style="color: var(--color-grey);"><span id="stat-low-stock">0</span> stock faible</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Annulées</h3>
+                        <div class="value" id="stat-orders-cancelled">0</div>
+                        <small style="color: var(--color-grey);">Commandes annulées</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>En traitement</h3>
+                        <div class="value" id="stat-orders-processing">0</div>
+                        <small style="color: var(--color-grey);">À expédier</small>
                     </div>
                 </div>
                 
@@ -1086,12 +1114,77 @@
                 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="product-price">Prix (DZD) *</label>
+                        <label for="product-price">Prix bouteille (DZD) *</label>
                         <input type="number" id="product-price" required min="0">
                     </div>
                     <div class="form-group">
-                        <label for="product-stock">Stock *</label>
-                        <input type="number" id="product-stock" required min="0">
+                        <label for="product-stock">Stock (bouteilles)</label>
+                        <input type="number" id="product-stock" min="0" value="1">
+                    </div>
+                </div>
+                
+                <!-- Type de vente -->
+                <div class="form-group">
+                    <label for="product-sale-type">Type de vente *</label>
+                    <select id="product-sale-type" required>
+                        <option value="bottle">Bouteille scellée uniquement</option>
+                        <option value="decant">Par ML uniquement</option>
+                        <option value="both">Bouteille + ML (les deux options)</option>
+                    </select>
+                </div>
+                
+                <!-- Options pour vente bouteille (stock) -->
+                <div id="bottle-options" style="display: none; background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <h4 style="margin-bottom: 1rem; color: var(--color-gold);">Options Bouteille</h4>
+                    <div class="form-group">
+                        <label for="product-bottle-stock">Stock bouteilles disponibles *</label>
+                        <input type="number" id="product-bottle-stock" min="0" value="1">
+                    </div>
+                </div>
+                
+                <!-- Options pour vente par ML (affichées conditionnellement) -->
+                <div id="decant-options" style="display: none; background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <h4 style="margin-bottom: 1rem; color: var(--color-gold);">Options de vente par ML</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-bottle-size">Taille bouteille (ML)</label>
+                            <input type="number" id="product-bottle-size" min="1" value="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-remaining-ml">ML restants *</label>
+                            <input type="number" id="product-remaining-ml" min="0" value="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tailles disponibles à la vente</label>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-10" value="10" checked> 10ml
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-20" value="20"> 20ml
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-30" value="30"> 30ml
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-50" value="50"> 50ml
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-100" value="100"> 100ml
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-custom-price-ml">Prix par ML</label>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <input type="number" id="product-custom-price-ml" min="0" placeholder="Auto" style="width: 120px;">
+                            <span style="color: var(--color-grey);">DZD/ml</span>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer; font-size: 0.9rem;">
+                                <input type="checkbox" id="auto-price-ml" checked> Auto
+                            </label>
+                        </div>
+                        <p id="price-per-ml-display" style="font-size: 0.85rem; color: var(--color-grey); margin-top: 0.3rem;">Calculé: <span id="calculated-price-ml">0</span> DZD/ml</p>
                     </div>
                 </div>
                 
@@ -1198,7 +1291,7 @@
     <!-- Toast Container -->
     <div class="toast-container" id="toast-container"></div>
     
-    <!-- Firebase SDK -->
+    <!-- Admin Script -->
     <script type="module" src="admin.js"></script>
 </body>
 </html>

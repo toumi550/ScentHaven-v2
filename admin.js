@@ -3,64 +3,13 @@
  * "Votre identité, en parfum"
  */
 
-// Firebase imports
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
-import { 
-    getFirestore, 
-    collection, 
-    getDocs, 
-    getDoc,
-    getDocFromServer,
-    doc, 
-    addDoc, 
-    updateDoc,
-    deleteDoc,
-    query, 
-    orderBy,
-    limit,
-    serverTimestamp 
-} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
-import { 
-    getStorage, 
-    ref, 
-    uploadBytes,
-    getDownloadURL,
-    deleteObject
-} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js';
-import {
-    getAuth,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged
-} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
-
-// =============================================
-// FIREBASE CONFIGURATION
-// =============================================
-// IMPORTANT: Remplacez ces valeurs par votre configuration Firebase
-const firebaseConfig = {
-    apiKey: "AIzaSyCQcPgvlB53XXPcogA4RuN4p-wZVrV3NVI",
-    authDomain: "selekni-e4dd4.firebaseapp.com",
-    projectId: "selekni-e4dd4",
-    storageBucket: "selekni-e4dd4.firebasestorage.app",
-    messagingSenderId: "80908472031",
-    appId: "1:80908472031:web:843bf19076c927e2ca236a"
-};
-
-// Initialize Firebase
-let app, db, storage, auth;
-let firebaseInitialized = false;
-
-try {
-    app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-    storage = getStorage(app);
-    auth = getAuth(app);
-    firebaseInitialized = true;
-    console.log('Firebase Admin initialisé avec succès');
-} catch (error) {
-    console.warn('Firebase non configuré, utilisation du mode démo');
-}
+// Supabase configuration
+const SUPABASE_URL = 'https://ndzgzrfqncehswafwtmb.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kemd6cmZxbmNlaHN3YWZ3dG1iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5MzE5NzAsImV4cCI6MjA4MjUwNzk3MH0.nhf3iynVsvKQ7TACjc5dYPb6EbJgg0iucQbwKvR9ZE8';
+const supabaseClient = typeof window !== 'undefined' && window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+const supabase = supabaseClient;
 
 // =============================================
 // INITIAL PRODUCTS DATA (Fallback/Demo)
@@ -435,19 +384,7 @@ function formatPrice(price) {
 function formatDate(dateInput) {
     if (!dateInput) return 'N/A';
     
-    let date;
-    // Handle Firebase Timestamp (has seconds property)
-    if (dateInput && dateInput.seconds) {
-        date = new Date(dateInput.seconds * 1000);
-    } 
-    // Handle Firebase Timestamp with toDate method
-    else if (dateInput && typeof dateInput.toDate === 'function') {
-        date = dateInput.toDate();
-    }
-    // Handle ISO string or regular date
-    else {
-        date = new Date(dateInput);
-    }
+    let date = new Date(dateInput);
     
     if (isNaN(date.getTime())) return 'N/A';
     
@@ -494,33 +431,45 @@ async function handleLogin(e) {
     
     elements.loginError.style.display = 'none';
     
-    if (firebaseInitialized) {
-        try {
-            await signInWithEmailAndPassword(auth, email, password);
-        } catch (error) {
-            console.error('Erreur de connexion:', error);
-            elements.loginError.textContent = 'Email ou mot de passe incorrect';
-            elements.loginError.style.display = 'block';
-        }
-    } else {
-        // Demo mode
-        if (email === 'admin@maisonarome.dz' && password === 'admin123') {
-            state.user = { email };
+    try {
+        if (supabase) {
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email,
+                password,
+            });
+            
+            if (error) throw error;
+            
+            console.log('Connexion réussie via Supabase');
+            state.user = data.user;
             showAdminPanel();
         } else {
-            elements.loginError.textContent = 'Mode démo: admin@maisonarome.dz / admin123';
-            elements.loginError.style.display = 'block';
+            // Demo mode
+            if (email === 'wonderfragrancesdz@gmail.com' && password === 'admin123') {
+                state.user = { email };
+                showAdminPanel();
+            } else {
+                elements.loginError.textContent = 'Mode démo: wonderfragrancesdz@gmail.com / admin123';
+                elements.loginError.style.display = 'block';
+            }
         }
+    } catch (error) {
+        console.error('Erreur de connexion:', error);
+        elements.loginError.textContent = error.message === 'Invalid login credentials' 
+            ? 'Email ou mot de passe incorrect' 
+            : 'Erreur: ' + error.message;
+        elements.loginError.style.display = 'block';
     }
 }
 
 async function handleLogout() {
-    if (firebaseInitialized) {
-        try {
-            await signOut(auth);
-        } catch (error) {
-            console.error('Erreur de déconnexion:', error);
+    try {
+        if (supabase) {
+            const { error } = await supabase.auth.signOut();
+            if (error) throw error;
         }
+    } catch (error) {
+        console.error('Erreur de déconnexion:', error);
     }
     
     state.user = null;
@@ -565,10 +514,44 @@ async function loadDashboardData() {
     const totalOrders = orders.length;
     const avgOrder = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
     
+    // Calcul des statistiques par statut
+    const deliveredOrders = orders.filter(o => o.status === 'delivered');
+    const pendingOrders = orders.filter(o => o.status === 'pending');
+    const processingOrders = orders.filter(o => o.status === 'processing' || o.status === 'shipped');
+    const cancelledOrders = orders.filter(o => o.status === 'cancelled');
+    
+    const deliveredRevenue = deliveredOrders.reduce((sum, order) => sum + (order.total || 0), 0);
+    const deliveryRate = totalOrders > 0 ? Math.round((deliveredOrders.length / totalOrders) * 100) : 0;
+    
+    // Produits avec stock faible (moins de 20 ML ou moins de 2 en stock)
+    const lowStockProducts = state.products.filter(p => {
+        if (p.sale_type === 'decant') {
+            return (p.remaining_ml || 0) < 20;
+        }
+        return (p.stock || 0) < 2;
+    });
+    
     elements.statRevenue.textContent = formatPrice(totalRevenue);
     elements.statOrders.textContent = totalOrders;
     elements.statAvg.textContent = formatPrice(avgOrder);
     elements.statProducts.textContent = state.products.length;
+    
+    // Nouvelles statistiques
+    const statRevenueDelivered = document.getElementById('stat-revenue-delivered');
+    const statOrdersDelivered = document.getElementById('stat-orders-delivered');
+    const statOrdersPending = document.getElementById('stat-orders-pending');
+    const statOrdersProcessing = document.getElementById('stat-orders-processing');
+    const statOrdersCancelled = document.getElementById('stat-orders-cancelled');
+    const statDeliveryRate = document.getElementById('stat-delivery-rate');
+    const statLowStock = document.getElementById('stat-low-stock');
+    
+    if (statRevenueDelivered) statRevenueDelivered.textContent = formatPrice(deliveredRevenue);
+    if (statOrdersDelivered) statOrdersDelivered.textContent = deliveredOrders.length;
+    if (statOrdersPending) statOrdersPending.textContent = pendingOrders.length;
+    if (statOrdersProcessing) statOrdersProcessing.textContent = processingOrders.length;
+    if (statOrdersCancelled) statOrdersCancelled.textContent = cancelledOrders.length;
+    if (statDeliveryRate) statDeliveryRate.textContent = deliveryRate;
+    if (statLowStock) statLowStock.textContent = lowStockProducts.length;
     
     // Recent orders
     const recentOrders = orders.slice(0, 5);
@@ -640,15 +623,25 @@ function getStatusLabel(status) {
 // =============================================
 async function loadProducts() {
     try {
-        if (firebaseInitialized) {
-            const productsRef = collection(db, 'products');
-            const snapshot = await getDocs(productsRef);
-            // IMPORTANT: On met doc.id EN DERNIER pour qu'il ne soit pas écrasé par un champ 'id' dans les données
-            state.products = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
-        }
-        
-        if (state.products.length === 0) {
-            state.products = initialProducts;
+        // Try Supabase first
+        if (supabase) {
+            const { data, error } = await supabase
+                .from('products')
+                .select('*')
+                .order('name_fr', { ascending: true });
+            
+            if (error) throw error;
+            
+            if (data && data.length > 0) {
+                state.products = data.map(item => ({
+                    ...item,
+                    nameFr: item.name_fr,
+                    nameAr: item.name_ar,
+                    descriptionFr: item.description_fr,
+                    descriptionAr: item.description_ar
+                }));
+                console.log('Produits chargés depuis Supabase');
+            }
         }
         
         renderProductsAdmin();
@@ -724,6 +717,12 @@ function openProductModal(productId = null) {
     elements.imagesPreview.innerHTML = '';
     elements.videosPreview.innerHTML = '';
     
+    // Reset options visibility
+    const decantOptions = document.getElementById('decant-options');
+    const bottleOptions = document.getElementById('bottle-options');
+    const saleTypeSelect = document.getElementById('product-sale-type');
+    const bottleStockInput = document.getElementById('product-bottle-stock');
+    
     if (state.editingProduct) {
         document.getElementById('product-id').value = state.editingProduct.id;
         document.getElementById('product-name-fr').value = state.editingProduct.nameFr;
@@ -733,7 +732,52 @@ function openProductModal(productId = null) {
         document.getElementById('product-brand').value = state.editingProduct.brand;
         document.getElementById('product-sku').value = state.editingProduct.sku;
         document.getElementById('product-price').value = state.editingProduct.price;
-        document.getElementById('product-stock').value = state.editingProduct.stock;
+        document.getElementById('product-stock').value = state.editingProduct.stock || 1;
+        
+        // Load sale type fields
+        const saleType = state.editingProduct.sale_type || 'decant';
+        saleTypeSelect.value = saleType;
+        
+        // Show/hide options based on sale type
+        const showDecant = saleType === 'decant' || saleType === 'both';
+        const showBottle = saleType === 'both';
+        
+        if (decantOptions) decantOptions.style.display = showDecant ? 'block' : 'none';
+        if (bottleOptions) bottleOptions.style.display = showBottle ? 'block' : 'none';
+        
+        if (showDecant) {
+            document.getElementById('product-bottle-size').value = state.editingProduct.bottle_size || 100;
+            document.getElementById('product-remaining-ml').value = state.editingProduct.remaining_ml || 10;
+            
+            // Load available sizes checkboxes
+            const availableSizes = state.editingProduct.available_sizes || [10];
+            [10, 20, 30, 50, 100].forEach(size => {
+                const checkbox = document.getElementById(`size-${size}`);
+                if (checkbox) checkbox.checked = availableSizes.includes(size);
+            });
+            
+            // Load custom price per ML
+            const customPriceInput = document.getElementById('product-custom-price-ml');
+            const autoCheckbox = document.getElementById('auto-price-ml');
+            const storedPricePerMl = state.editingProduct.price_per_ml;
+            const calculatedPricePerMl = Math.round((state.editingProduct.price || 0) / (state.editingProduct.bottle_size || 100));
+            
+            if (storedPricePerMl && storedPricePerMl !== calculatedPricePerMl) {
+                autoCheckbox.checked = false;
+                customPriceInput.disabled = false;
+                customPriceInput.value = storedPricePerMl;
+            } else {
+                autoCheckbox.checked = true;
+                customPriceInput.disabled = true;
+            }
+            
+            updatePricePerMlDisplay();
+        }
+        
+        // Load bottle stock for 'both' type
+        if (showBottle && bottleStockInput) {
+            bottleStockInput.value = state.editingProduct.bottle_stock || 0;
+        }
         
         // Show existing images
         const images = state.editingProduct.images || [];
@@ -757,9 +801,80 @@ function openProductModal(productId = null) {
                 `;
             });
         }
+    } else {
+        // New product defaults
+        saleTypeSelect.value = 'decant';
+        if (decantOptions) decantOptions.style.display = 'block';
+        if (bottleOptions) bottleOptions.style.display = 'none';
+        document.getElementById('product-bottle-size').value = 100;
+        document.getElementById('product-remaining-ml').value = 10;
+        if (bottleStockInput) bottleStockInput.value = 0;
+        [10, 20, 30, 50, 100].forEach(size => {
+            const checkbox = document.getElementById(`size-${size}`);
+            if (checkbox) checkbox.checked = size === 10;
+        });
     }
     
     elements.productModalAdmin.classList.add('active');
+}
+
+// Toggle sale type options visibility
+function toggleDecantOptions() {
+    const saleType = document.getElementById('product-sale-type').value;
+    const decantOptions = document.getElementById('decant-options');
+    const bottleOptions = document.getElementById('bottle-options');
+    
+    // Afficher les options ML pour 'decant' ou 'both'
+    if (decantOptions) {
+        decantOptions.style.display = (saleType === 'decant' || saleType === 'both') ? 'block' : 'none';
+    }
+    
+    // Afficher les options bouteille pour 'both' uniquement (le stock normal est utilisé pour 'bottle')
+    if (bottleOptions) {
+        bottleOptions.style.display = saleType === 'both' ? 'block' : 'none';
+    }
+}
+
+// Update price per ML display
+function updatePricePerMlDisplay() {
+    const price = parseInt(document.getElementById('product-price').value) || 0;
+    const bottleSize = parseInt(document.getElementById('product-bottle-size').value) || 100;
+    const calculatedPricePerMl = Math.round(price / bottleSize);
+    const calculatedDisplay = document.getElementById('calculated-price-ml');
+    const customPriceInput = document.getElementById('product-custom-price-ml');
+    const autoCheckbox = document.getElementById('auto-price-ml');
+    
+    if (calculatedDisplay) {
+        calculatedDisplay.textContent = calculatedPricePerMl;
+    }
+    
+    // If auto is checked, update the custom input with calculated value
+    if (autoCheckbox && autoCheckbox.checked && customPriceInput) {
+        customPriceInput.value = calculatedPricePerMl;
+    }
+}
+
+// Toggle auto price per ML
+function toggleAutoPriceMl() {
+    const autoCheckbox = document.getElementById('auto-price-ml');
+    const customPriceInput = document.getElementById('product-custom-price-ml');
+    
+    if (autoCheckbox && customPriceInput) {
+        customPriceInput.disabled = autoCheckbox.checked;
+        if (autoCheckbox.checked) {
+            updatePricePerMlDisplay();
+        }
+    }
+}
+
+// Get selected available sizes
+function getSelectedSizes() {
+    const sizes = [];
+    [10, 20, 30, 50, 100].forEach(size => {
+        const checkbox = document.getElementById(`size-${size}`);
+        if (checkbox && checkbox.checked) sizes.push(size);
+    });
+    return sizes;
 }
 
 function closeProductModalFn() {
@@ -783,6 +898,22 @@ async function handleProductSubmit(e) {
         submitBtn.textContent = 'Enregistrement...';
     }
     
+    const saleType = document.getElementById('product-sale-type').value;
+    const price = parseInt(document.getElementById('product-price').value);
+    const bottleSize = parseInt(document.getElementById('product-bottle-size').value) || 100;
+    
+    // Get price per ML (custom or calculated)
+    const autoCheckbox = document.getElementById('auto-price-ml');
+    const customPriceInput = document.getElementById('product-custom-price-ml');
+    let pricePerMl = Math.round(price / bottleSize);
+    if (!autoCheckbox.checked && customPriceInput.value) {
+        pricePerMl = parseInt(customPriceInput.value);
+    }
+    
+    // For 'both' type, get bottle stock from dedicated field
+    const bottleStockInput = document.getElementById('product-bottle-stock');
+    const bottleStock = saleType === 'both' ? (parseInt(bottleStockInput?.value) || 0) : null;
+    
     const productData = {
         nameFr: document.getElementById('product-name-fr').value,
         nameAr: document.getElementById('product-name-ar').value,
@@ -790,40 +921,57 @@ async function handleProductSubmit(e) {
         descriptionAr: document.getElementById('product-desc-ar').value,
         brand: document.getElementById('product-brand').value,
         sku: document.getElementById('product-sku').value,
-        price: parseInt(document.getElementById('product-price').value),
-        stock: parseInt(document.getElementById('product-stock').value),
+        price: price,
+        stock: parseInt(document.getElementById('product-stock').value) || 1,
         images: state.editingProduct && state.editingProduct.images ? [...state.editingProduct.images] : [],
-        videos: state.editingProduct && state.editingProduct.videos ? [...state.editingProduct.videos] : []
+        videos: state.editingProduct && state.editingProduct.videos ? [...state.editingProduct.videos] : [],
+        // Fields for ML sales (decant or both)
+        sale_type: saleType,
+        bottle_size: (saleType === 'decant' || saleType === 'both') ? bottleSize : null,
+        remaining_ml: (saleType === 'decant' || saleType === 'both') ? parseInt(document.getElementById('product-remaining-ml').value) : null,
+        price_per_ml: (saleType === 'decant' || saleType === 'both') ? pricePerMl : null,
+        available_sizes: (saleType === 'decant' || saleType === 'both') ? getSelectedSizes() : null,
+        // Bottle stock for 'both' type
+        bottle_stock: bottleStock
     };
     
     try {
-        if (firebaseInitialized) {
-            let productId;
-            
-            if (state.editingProduct) {
-                productId = state.editingProduct.id;
-            } else {
-                // Create product first to get ID for file uploads
-                productId = generateId();
-            }
-            
-            // Upload pending files to Firebase Storage
-            if (pendingImageFiles.length > 0 || pendingVideoFiles.length > 0) {
-                if (submitBtn) submitBtn.textContent = 'Upload des médias...';
-                const { imageUrls, videoUrls } = await uploadPendingFiles(productId);
-                productData.images.push(...imageUrls);
-                productData.videos.push(...videoUrls);
-            }
-            
-            if (state.editingProduct) {
-                await updateDoc(doc(db, 'products', state.editingProduct.id), productData);
-            } else {
-                await addDoc(collection(db, 'products'), {
-                    ...productData,
+        const productId = state.editingProduct ? state.editingProduct.id : generateId();
+        
+        // Upload pending files
+        if (pendingImageFiles.length > 0 || pendingVideoFiles.length > 0) {
+            if (submitBtn) submitBtn.textContent = 'Upload des médias...';
+            const { imageUrls, videoUrls } = await uploadPendingFiles(productId);
+            productData.images.push(...imageUrls);
+            productData.videos.push(...videoUrls);
+        }
+
+        if (supabase) {
+            const { error } = await supabase
+                .from('products')
+                .upsert({
                     id: productId,
-                    createdAt: serverTimestamp()
+                    sku: productData.sku,
+                    name_fr: productData.nameFr,
+                    name_ar: productData.nameAr,
+                    description_fr: productData.descriptionFr,
+                    description_ar: productData.descriptionAr,
+                    price: productData.price,
+                    stock: productData.stock,
+                    brand: productData.brand,
+                    images: productData.images,
+                    videos: productData.videos,
+                    sale_type: productData.sale_type,
+                    bottle_size: productData.bottle_size,
+                    remaining_ml: productData.remaining_ml,
+                    price_per_ml: productData.price_per_ml,
+                    available_sizes: productData.available_sizes,
+                    bottle_stock: productData.bottle_stock,
+                    updated_at: new Date().toISOString()
                 });
-            }
+
+            if (error) throw error;
+            console.log('Produit enregistré dans Supabase');
         } else {
             // Demo mode
             if (state.editingProduct) {
@@ -857,43 +1005,27 @@ async function handleProductSubmit(e) {
 }
 
 async function deleteProduct(productId) {
-    console.log('deleteProduct appelé avec ID:', productId);
-    
     if (!productId) {
-        console.error('ID produit manquant!');
         showToast('Erreur: ID produit manquant', 'error');
         return;
     }
     
     if (!confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) return;
     
+    const productToDelete = state.products.find(p => p.id === productId);
+    
     try {
-        console.log('Firebase initialisé:', firebaseInitialized);
-        console.log('Utilisateur connecté:', auth.currentUser ? auth.currentUser.email : 'NON');
-        
-        if (firebaseInitialized && auth.currentUser) {
-            console.log('Suppression dans Firebase...');
-            const productRef = doc(db, 'products', productId);
+        if (supabase) {
+            const { error } = await supabase
+                .from('products')
+                .delete()
+                .eq('id', productId);
             
-            // Supprimer le document
-            await deleteDoc(productRef);
+            if (error) throw error;
+            console.log('Produit supprimé de Supabase');
             
-            // Vérifier que la suppression a bien eu lieu (depuis le SERVEUR, pas le cache)
-            try {
-                const checkDoc = await getDocFromServer(productRef);
-                if (checkDoc.exists()) {
-                    console.error('Le produit existe encore sur le serveur après suppression!');
-                    console.error('Vérifiez vos règles Firestore dans la console Firebase');
-                    showToast('Erreur: La suppression a échoué. Vérifiez les règles Firebase.', 'error');
-                    return;
-                }
-            } catch (serverCheckError) {
-                // Si on ne peut pas vérifier depuis le serveur, on continue
-                console.warn('Impossible de vérifier depuis le serveur:', serverCheckError);
-            }
-            
-            console.log('Produit supprimé de Firebase avec succès');
-        } else if (!auth.currentUser) {
+            await deleteProductMedia(productToDelete);
+        } else if (!state.user) {
             showToast('Erreur: Vous devez être connecté pour supprimer', 'error');
             return;
         }
@@ -930,35 +1062,44 @@ function filterProductsAdmin() {
 async function loadOrders() {
     console.log('Chargement des commandes...');
     try {
-        if (firebaseInitialized) {
-            const ordersRef = collection(db, 'orders');
-            // Try without orderBy first in case index doesn't exist
-            let snapshot;
-            try {
-                const q = query(ordersRef, orderBy('createdAt', 'desc'));
-                snapshot = await getDocs(q);
-            } catch (indexError) {
-                console.warn('Index non disponible, chargement sans tri:', indexError);
-                snapshot = await getDocs(ordersRef);
+        if (supabase) {
+            const { data, error } = await supabase
+                .from('orders')
+                .select('*')
+                .order('created_at', { ascending: false });
+            
+            if (!error && data) {
+                state.orders = data.map(order => ({
+                    ...order,
+                    id: order.id,
+                    customer: {
+                        name: order.customer_name,
+                        phone: order.customer_phone,
+                        email: order.customer_email || '',
+                        address: order.customer_address,
+                        wilaya: order.wilaya
+                    },
+                    subtotal: order.subtotal || 0,
+                    shipping: order.shipping_fee || 0,
+                    total: order.total_amount,
+                    paymentMethod: order.payment_method || 'cod',
+                    notes: order.notes || '',
+                    status: order.status || 'pending',
+                    createdAt: order.created_at,
+                    items: order.items || []
+                }));
+                console.log('Commandes chargées depuis Supabase');
             }
-            state.orders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            console.log('Commandes chargées depuis Firebase:', state.orders.length, state.orders);
+        }
+
+        if (state.orders.length === 0) {
+            console.log('Aucune commande trouvée');
         }
         
-        // Only use demo if no Firebase orders AND not initialized
-        if (!firebaseInitialized && state.orders.length === 0) {
-            console.log('Mode démo, utilisation des données démo');
-            state.orders = demoOrders;
-        }
-        
-        // Always render, even if empty
-        console.log('Rendu des commandes:', state.orders.length);
         renderOrdersAdmin();
     } catch (error) {
         console.error('Erreur chargement commandes:', error);
-        if (!firebaseInitialized) {
-            state.orders = demoOrders;
-        }
+        state.orders = [];
         renderOrdersAdmin();
     }
 }
@@ -1068,19 +1209,25 @@ function closeOrderModalFn() {
     state.editingOrder = null;
 }
 
-async function saveOrderChanges() {
+async function updateOrder() {
     if (!state.editingOrder) return;
     
     const newStatus = document.getElementById('order-status-select').value;
     const newNotes = document.getElementById('order-notes').value;
     
     try {
-        if (firebaseInitialized) {
-            await updateDoc(doc(db, 'orders', state.editingOrder.id), {
-                status: newStatus,
-                notes: newNotes,
-                updatedAt: serverTimestamp()
-            });
+        if (supabase) {
+            const { error } = await supabase
+                .from('orders')
+                .update({ 
+                    status: newStatus,
+                    notes: newNotes,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', state.editingOrder.id);
+            
+            if (error) throw error;
+            console.log('Commande mise à jour dans Supabase');
         } else {
             const index = state.orders.findIndex(o => o.id === state.editingOrder.id);
             state.orders[index].status = newStatus;
@@ -1100,16 +1247,30 @@ async function saveOrderChanges() {
 // Update order status directly from table
 async function updateOrderStatus(orderId, newStatus) {
     try {
-        if (firebaseInitialized) {
-            await updateDoc(doc(db, 'orders', orderId), {
-                status: newStatus,
-                updatedAt: serverTimestamp()
-            });
+        // Récupérer la commande pour vérifier l'ancien statut
+        const order = state.orders.find(o => o.id === orderId);
+        const oldStatus = order ? order.status : null;
+        
+        if (supabase) {
+            const { error } = await supabase
+                .from('orders')
+                .update({ status: newStatus })
+                .eq('id', orderId);
+            
+            if (error) throw error;
+            console.log('Statut de la commande mis à jour dans Supabase');
+            
+            // Si la commande passe à "delivered", diminuer le stock
+            if (newStatus === 'delivered' && oldStatus !== 'delivered' && order) {
+                await updateStockAfterDelivery(order);
+            }
         } else {
             const index = state.orders.findIndex(o => o.id === orderId);
             if (index !== -1) state.orders[index].status = newStatus;
         }
         showToast('Statut mis à jour');
+        await loadOrders();
+        await loadProducts();
         loadDashboardData();
     } catch (error) {
         console.error('Erreur:', error);
@@ -1117,13 +1278,108 @@ async function updateOrderStatus(orderId, newStatus) {
     }
 }
 
+// Diminuer le stock après livraison
+async function updateStockAfterDelivery(order) {
+    if (!order.items || !Array.isArray(order.items)) {
+        console.log('Pas d\'items dans la commande:', order);
+        return;
+    }
+    
+    console.log('Items de la commande:', order.items);
+    
+    for (const item of order.items) {
+        const product = state.products.find(p => p.id === item.productId);
+        if (!product) {
+            console.log('Produit non trouvé:', item.productId);
+            continue;
+        }
+        
+        try {
+            // Vérifier si c'est un produit decant (via item.isDecant ou product.sale_type)
+            const isDecant = item.isDecant || product.sale_type === 'decant';
+            
+            if (isDecant && item.size) {
+                // Pour les produits decant, diminuer remaining_ml par la taille * quantité
+                const mlToDeduct = item.size * (item.quantity || 1);
+                const newRemainingMl = Math.max(0, (product.remaining_ml || 0) - mlToDeduct);
+                
+                if (supabase) {
+                    const { error } = await supabase
+                        .from('products')
+                        .update({ remaining_ml: newRemainingMl })
+                        .eq('id', product.id);
+                    
+                    if (error) throw error;
+                }
+                console.log(`Stock ML mis à jour pour ${product.name_fr}: ${product.remaining_ml} -> ${newRemainingMl} (déduit: ${mlToDeduct}ml)`);
+            } else if (item.isBothBottle) {
+                // Pour les produits 'both' achetés en bouteille, diminuer bottle_stock
+                const newBottleStock = Math.max(0, (product.bottle_stock || 0) - (item.quantity || 1));
+                
+                if (supabase) {
+                    const { error } = await supabase
+                        .from('products')
+                        .update({ bottle_stock: newBottleStock })
+                        .eq('id', product.id);
+                    
+                    if (error) throw error;
+                }
+                console.log(`Stock bouteille mis à jour pour ${product.name_fr}: ${product.bottle_stock} -> ${newBottleStock}`);
+            } else if (!isDecant) {
+                // Pour les produits bouteille standard, diminuer stock
+                const newStock = Math.max(0, (product.stock || 0) - (item.quantity || 1));
+                
+                if (supabase) {
+                    const { error } = await supabase
+                        .from('products')
+                        .update({ stock: newStock })
+                        .eq('id', product.id);
+                    
+                    if (error) throw error;
+                }
+                console.log(`Stock mis à jour pour ${product.name_fr}: ${product.stock} -> ${newStock}`);
+            }
+        } catch (error) {
+            console.error(`Erreur mise à jour stock pour ${product.id}:`, error);
+        }
+    }
+}
+
 // Delete order
 async function deleteOrder(orderId) {
     if (!confirm('Êtes-vous sûr de vouloir supprimer cette commande ?')) return;
     
+    console.log('Tentative de suppression de la commande:', orderId);
+    
     try {
-        if (firebaseInitialized) {
-            await deleteDoc(doc(db, 'orders', orderId));
+        if (supabase) {
+            // D'abord vérifier si la commande existe
+            const { data: existingOrder, error: fetchError } = await supabase
+                .from('orders')
+                .select('id')
+                .eq('id', orderId)
+                .single();
+            
+            if (fetchError) {
+                console.error('Erreur lors de la recherche de la commande:', fetchError);
+                // Si la commande n'existe pas dans Supabase, la retirer de l'état local
+                state.orders = state.orders.filter(o => o.id !== orderId);
+                showToast('Commande retirée de la liste');
+                loadOrders();
+                loadDashboardData();
+                return;
+            }
+            
+            const { error } = await supabase
+                .from('orders')
+                .delete()
+                .eq('id', orderId);
+            
+            if (error) {
+                console.error('Erreur Supabase lors de la suppression:', error);
+                throw error;
+            }
+            console.log('Commande supprimée de Supabase');
         } else {
             state.orders = state.orders.filter(o => o.id !== orderId);
         }
@@ -1131,8 +1387,8 @@ async function deleteOrder(orderId) {
         loadOrders();
         loadDashboardData();
     } catch (error) {
-        console.error('Erreur:', error);
-        showToast('Erreur lors de la suppression', 'error');
+        console.error('Erreur complète:', error);
+        showToast('Erreur lors de la suppression: ' + (error.message || 'Erreur inconnue'), 'error');
     }
 }
 
@@ -1197,8 +1453,21 @@ async function handleSettingsSubmit(e) {
     };
     
     try {
-        if (firebaseInitialized) {
-            await updateDoc(doc(db, 'settings', 'general'), settingsData);
+        if (supabase) {
+            const { error } = await supabase
+                .from('settings')
+                .upsert({
+                    id: 'general',
+                    store_name: settingsData.storeName,
+                    slogan: settingsData.slogan,
+                    currency: settingsData.currency,
+                    shipping_fee: settingsData.shippingFee,
+                    free_shipping_threshold: settingsData.freeShippingThreshold,
+                    updated_at: new Date().toISOString()
+                });
+            
+            if (error) throw error;
+            console.log('Paramètres enregistrés dans Supabase');
         }
         
         state.settings = { ...state.settings, ...settingsData };
@@ -1210,7 +1479,7 @@ async function handleSettingsSubmit(e) {
 }
 
 // =============================================
-// FILE UPLOAD HANDLING (Upload to Firebase Storage)
+// FILE UPLOAD HANDLING (Upload to Supabase Storage)
 // =============================================
 // Store file objects instead of base64
 let pendingImageFiles = [];
@@ -1260,16 +1529,75 @@ function handleVideoUpload(e) {
     });
 }
 
-// Upload a single file to Firebase Storage and return the download URL
-async function uploadFileToStorage(file, folder, productId) {
-    const timestamp = Date.now();
-    const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-    const filePath = `${folder}/${productId}/${timestamp}_${safeName}`;
-    const storageRef = ref(storage, filePath);
+function extractStoragePath(fileUrl) {
+    if (!fileUrl || !fileUrl.startsWith('http')) return null;
     
-    await uploadBytes(storageRef, file);
-    const downloadURL = await getDownloadURL(storageRef);
-    return downloadURL;
+    try {
+        const { pathname } = new URL(fileUrl);
+        const segments = pathname.split('/').filter(Boolean);
+        const objectIndex = segments.indexOf('object');
+        if (objectIndex === -1 || objectIndex + 2 >= segments.length) return null;
+        
+        const bucketType = segments[objectIndex + 1]; // sign ou public
+        const bucketName = segments[objectIndex + 2];
+        if (bucketName !== 'public-assets') return null;
+        
+        const relativePath = segments.slice(objectIndex + 3).join('/');
+        return relativePath || null;
+    } catch (err) {
+        console.warn('Impossible d\'analyser l\'URL du fichier Supabase:', fileUrl, err);
+        return null;
+    }
+}
+
+async function deleteProductMedia(product) {
+    if (!supabase || !product) return;
+    
+    const pathsToDelete = [];
+    const collectPaths = (list = []) => {
+        list.forEach(url => {
+            const path = extractStoragePath(url);
+            if (path) pathsToDelete.push(path);
+        });
+    };
+    
+    collectPaths(product.images);
+    collectPaths(product.videos);
+    
+    if (pathsToDelete.length === 0) return;
+    
+    const { error } = await supabase.storage
+        .from('public-assets')
+        .remove(pathsToDelete);
+    
+    if (error) {
+        console.error('Erreur suppression médias Supabase:', error);
+        showToast('Médias non supprimés dans le Storage', 'error');
+    } else {
+        console.log(`Médias supprimés du Storage: ${pathsToDelete.length} fichiers`);
+    }
+}
+
+// Upload a single file to Supabase Storage and return the public URL
+async function uploadFileToStorage(file, folder, productId) {
+    if (supabase) {
+        const timestamp = Date.now();
+        const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+        const filePath = `${folder}/${productId}/${timestamp}_${safeName}`;
+        
+        const { data, error } = await supabase.storage
+            .from('public-assets') // Adjust bucket name if needed
+            .upload(filePath, file);
+        
+        if (error) throw error;
+        
+        const { data: { publicUrl } } = supabase.storage
+            .from('public-assets')
+            .getPublicUrl(filePath);
+            
+        return publicUrl;
+    }
+    return null;
 }
 
 // Upload all pending files and return arrays of URLs
@@ -1345,6 +1673,26 @@ function initEventListeners() {
     elements.productForm.addEventListener('submit', handleProductSubmit);
     elements.searchProductsAdmin.addEventListener('input', filterProductsAdmin);
     
+    // Sale type toggle (bottle vs decant)
+    const saleTypeSelect = document.getElementById('product-sale-type');
+    if (saleTypeSelect) {
+        saleTypeSelect.addEventListener('change', toggleDecantOptions);
+    }
+    
+    // Price per ML auto-update
+    const priceInput = document.getElementById('product-price');
+    const bottleSizeInput = document.getElementById('product-bottle-size');
+    const autoPriceMlCheckbox = document.getElementById('auto-price-ml');
+    if (priceInput) {
+        priceInput.addEventListener('input', updatePricePerMlDisplay);
+    }
+    if (bottleSizeInput) {
+        bottleSizeInput.addEventListener('input', updatePricePerMlDisplay);
+    }
+    if (autoPriceMlCheckbox) {
+        autoPriceMlCheckbox.addEventListener('change', toggleAutoPriceMl);
+    }
+    
     // Image/Video upload
     elements.imagesUpload.addEventListener('click', () => elements.productImages.click());
     elements.productImages.addEventListener('change', handleImageUpload);
@@ -1418,12 +1766,24 @@ async function init() {
     
     initEventListeners();
     
-    if (firebaseInitialized) {
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                state.user = user;
+    if (supabase) {
+        // Check for current session with Supabase
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+            state.user = session.user;
+            showAdminPanel();
+        } else {
+            elements.loginPage.style.display = 'flex';
+            elements.adminPanel.style.display = 'none';
+        }
+
+        // Listen for auth changes
+        supabase.auth.onAuthStateChange((_event, session) => {
+            if (session) {
+                state.user = session.user;
                 showAdminPanel();
             } else {
+                state.user = null;
                 elements.loginPage.style.display = 'flex';
                 elements.adminPanel.style.display = 'none';
             }
@@ -1431,7 +1791,7 @@ async function init() {
     } else {
         // Demo mode - show login
         elements.loginPage.style.display = 'flex';
-        console.log('Mode démo actif. Utilisez: admin@maisonarome.dz / admin123');
+        console.log('Mode démo actif. Utilisez: wonderfragrancesdz@gmail.com / admin123');
     }
 }
 

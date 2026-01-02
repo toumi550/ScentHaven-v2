@@ -12,7 +12,7 @@
     <meta property="og:url" content="/">
     <meta property="og:title" content="ScentHaven - Votre identité, en parfum">
     <meta property="og:description" content="Découvrez notre collection exclusive de parfums de luxe">
-    <meta property="og:image" content="./assets/images/logo.png">
+    <meta property="og:image" content="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
@@ -28,8 +28,11 @@
     <!-- Styles -->
     <link rel="stylesheet" href="styles.css">
     
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="./assets/images/logo.png">
+    <link rel="icon" type="image/png" href="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png">
     
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -39,7 +42,7 @@
         "name": "ScentHaven",
         "description": "Boutique de parfums de luxe - Votre identité, en parfum",
         "url": "/",
-        "logo": "./assets/images/logo.png",
+        "logo": "https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png",
         "priceRange": "$$$$",
         "currenciesAccepted": "DZD"
     }
@@ -53,7 +56,7 @@
         </div>
         <div class="header-main">
             <a href="/" class="logo">
-                <img src="./assets/images/logo.png" alt="ScentHaven">
+                <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png" alt="ScentHaven">
                 <span class="logo-text">ScentHaven</span>
             </a>
             
@@ -249,6 +252,8 @@
                         <option value="" data-i18n="filter.availability.all">Disponibilité</option>
                         <option value="in-stock" data-i18n="filter.availability.inStock">En stock</option>
                         <option value="out-of-stock" data-i18n="filter.availability.outOfStock">Rupture</option>
+                        <option value="bottle" data-i18n="filter.availability.bottle">Bouteille scellée</option>
+                        <option value="decant" data-i18n="filter.availability.decant">Par ML</option>
                     </select>
                     
                     <select class="filter-select" id="sort-by">
@@ -393,6 +398,7 @@
         <div class="container" style="text-align: center; max-width: 800px;">
             <h2 style="margin-bottom: 1.5rem; font-weight: 200; letter-spacing: 0.2em; text-transform: uppercase;" data-i18n="about.title">À propos</h2>
             <div style="width: 60px; height: 1px; background: #fff; margin: 0 auto 2rem;"></div>
+            <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 500; margin-bottom: 1rem; letter-spacing: 0.1em;">ScentHaven</h3>
             <p style="font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-style: italic; margin-bottom: 2rem; opacity: 0.9;" data-i18n="hero.slogan">
                 « Votre identité, en parfum »
             </p>
@@ -408,7 +414,7 @@
     <section class="instagram-section">
         <div class="container">
             <div class="section-header">
-                <h2>@MaisonArome</h2>
+                <h2>@ScentHaven</h2>
                 <p>Suivez-nous sur Instagram</p>
             </div>
         </div>
@@ -519,7 +525,7 @@
                         </div>
                         <div class="contact-text">
                             <h4 data-i18n="contact.phoneLabel">Téléphone</h4>
-                            <p>+213 XX XX XX XX</p>
+                            <p>+213 562 01 25 28</p>
                         </div>
                     </div>
                     <div class="contact-item">
@@ -531,7 +537,7 @@
                         </div>
                         <div class="contact-text">
                             <h4 data-i18n="contact.emailLabel">Email</h4>
-                            <p>contact@maisonarome.dz</p>
+                            <p>wonderfragrancesdz@gmail.com</p>
                         </div>
                     </div>
                     <div class="contact-social">
@@ -574,7 +580,7 @@
             <div class="footer-main">
                 <div class="footer-brand">
                     <div class="footer-logo">
-                        <img src="./assets/images/logo.png" alt="ScentHaven">
+                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png" alt="ScentHaven">
                         <span>ScentHaven</span>
                     </div>
                     <p class="footer-slogan">« Votre identité, en parfum »</p>
@@ -596,8 +602,8 @@
                 <div class="footer-section">
                     <h4 data-i18n="footer.contact">Contact</h4>
                     <ul>
-                        <li>contact@maisonarome.dz</li>
-                        <li>+213 XX XX XX XX</li>
+                        <li>wonderfragrancesdz@gmail.com</li>
+                        <li>+213 562 01 25 28</li>
                         <li data-i18n="footer.address">Alger, Algérie</li>
                     </ul>
                 </div>
@@ -657,7 +663,11 @@
                         </div>
                     </div>
                     
-                    <div class="quantity-selector">
+                    <!-- Size selector for decant products -->
+                    <div id="size-selector-container" style="display: none; margin-bottom: 1rem;"></div>
+                    
+                    <!-- Quantity selector for bottle products -->
+                    <div class="quantity-selector" id="qty-container">
                         <label data-i18n="product.quantity">Quantité</label>
                         <div class="quantity-controls">
                             <button class="quantity-btn" id="qty-minus">-</button>
@@ -865,7 +875,7 @@
     <!-- Cart Overlay -->
     <div class="menu-overlay" id="cart-overlay"></div>
     
-    <!-- Firebase SDK -->
+    <!-- App Script -->
     <script type="module" src="app.js"></script>
 </body>
 </html>

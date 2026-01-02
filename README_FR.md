@@ -2,7 +2,7 @@
 
 > **« Votre identité, en parfum »**
 
-Site e-commerce moderne et élégant pour une boutique de parfums de luxe, développé en HTML5, CSS3 et JavaScript vanilla avec Firebase comme backend.
+Site e-commerce moderne et élégant pour une boutique de parfums de luxe, développé en HTML5, CSS3 et JavaScript vanilla avec **Supabase** comme backend.
 
 ![ScentHaven](./assets/images/logo.png)
 
@@ -13,7 +13,7 @@ Site e-commerce moderne et élégant pour une boutique de parfums de luxe, déve
 1. [Fonctionnalités](#-fonctionnalités)
 2. [Technologies utilisées](#-technologies-utilisées)
 3. [Structure du projet](#-structure-du-projet)
-4. [Configuration Firebase](#-configuration-firebase)
+4. [Configuration Supabase](#-configuration-supabase)
 5. [Installation et déploiement](#-installation-et-déploiement)
 6. [Gestion des produits](#-gestion-des-produits)
 7. [Panel administrateur](#-panel-administrateur)
@@ -39,10 +39,10 @@ Site e-commerce moderne et élégant pour une boutique de parfums de luxe, déve
 - ✅ SEO optimisé avec JSON-LD
 
 ### Panel admin (admin.html)
-- ✅ Authentification Firebase (email/password)
+- ✅ Authentification Supabase (email/password)
 - ✅ Dashboard avec statistiques
 - ✅ CRUD complet des produits
-- ✅ Upload d'images et vidéos
+- ✅ Upload d'images et vidéos vers Supabase Storage
 - ✅ Gestion des commandes
 - ✅ Export CSV/JSON des commandes
 - ✅ Paramètres de la boutique
@@ -53,7 +53,7 @@ Site e-commerce moderne et élégant pour une boutique de parfums de luxe, déve
 ## 🛠 Technologies utilisées
 
 - **Frontend**: HTML5, CSS3 (Grid, Flexbox, Variables), JavaScript ES6+
-- **Backend**: Firebase (Firestore, Storage, Authentication)
+- **Backend**: Supabase (PostgreSQL, Storage, Authentication)
 - **Fonts**: Google Fonts (Cormorant Garamond, Montserrat)
 - **Design**: Mobile-first, responsive, moderne 2025
 
@@ -68,7 +68,7 @@ parfum/
 ├── styles.css          # Styles CSS complets
 ├── app.js              # JavaScript site public
 ├── admin.js            # JavaScript admin
-├── firebase.rules      # Règles de sécurité Firebase
+├── supabase_setup_and_seed.sql # Script de configuration Supabase
 ├── README_FR.md        # Cette documentation
 └── assets/
     └── images/
@@ -80,67 +80,42 @@ parfum/
 
 ---
 
-## 🔥 Configuration Firebase
+## ⚡ Configuration Supabase
 
-### Étape 1: Créer un projet Firebase
+### Étape 1: Créer un projet Supabase
 
-1. Allez sur [Firebase Console](https://console.firebase.google.com/)
-2. Cliquez sur "Créer un projet"
-3. Nommez-le (ex: "maison-arome")
-4. Désactivez Google Analytics (optionnel)
-5. Cliquez sur "Créer le projet"
+1. Allez sur [Supabase Dashboard](https://supabase.com/dashboard)
+2. Cliquez on "New Project"
+3. Nommez-le (ex: "ScentHaven")
+4. Définissez un mot de passe pour la base de données
+5. Attendez la fin du provisionnement
 
-### Étape 2: Activer les services
+### Étape 2: Configurer la base de données
 
-#### Firestore Database
-1. Console Firebase → Firestore Database → Créer une base de données
-2. Choisissez le mode "Production"
-3. Sélectionnez une région (europe-west1 recommandé)
+1. Allez dans **SQL Editor**
+2. Copiez et exécutez le contenu de `supabase_setup_and_seed.sql`
+3. Cela créera les tables `products`, `orders`, `settings` et insérera les données initiales.
 
-#### Storage
-1. Console Firebase → Storage → Commencer
-2. Choisissez le mode "Production"
+### Étape 3: Configurer le Storage
 
-#### Authentication
-1. Console Firebase → Authentication → Commencer
-2. Méthode de connexion → Email/Mot de passe → Activer
+1. Allez dans **Storage**
+2. Créez un nouveau bucket nommé `public-assets`
+3. Assurez-vous qu'il est défini comme **Public**
+4. Ajoutez des politiques d'accès (Policies) pour permettre l'upload (INSERT) et la suppression (DELETE) aux utilisateurs authentifiés.
 
-### Étape 3: Obtenir la configuration
+### Étape 4: Obtenir les clés API
 
-1. Console Firebase → Paramètres du projet (⚙️) → Général
-2. Faites défiler jusqu'à "Vos applications"
-3. Cliquez sur l'icône Web (</>) pour ajouter une app
-4. Nommez l'app et cliquez sur "Enregistrer l'application"
-5. Copiez l'objet `firebaseConfig`
+1. Allez dans **Project Settings** > **API**
+2. Copiez votre **Project URL** et votre **anon public key**
+3. Mettez à jour les variables `SUPABASE_URL` et `SUPABASE_ANON_KEY` au début de `app.js` et `admin.js`.
 
-### Étape 4: Configurer le projet
+### Étape 5: Créer un compte administrateur
 
-Modifiez `app.js` et `admin.js` avec votre configuration :
-
-```javascript
-const firebaseConfig = {
-    apiKey: "AIzaSy...",
-    authDomain: "votre-projet.firebaseapp.com",
-    projectId: "votre-projet",
-    storageBucket: "votre-projet.appspot.com",
-    messagingSenderId: "123456789",
-    appId: "1:123456789:web:abc123"
-};
-```
-
-### Étape 5: Configurer les règles de sécurité
-
-1. **Firestore Rules**: Console → Firestore → Rules
-   - Copiez les règles depuis `firebase.rules`
-   
-2. **Storage Rules**: Console → Storage → Rules
-   - Copiez les règles depuis `firebase.rules`
-
-### Étape 6: Créer un compte administrateur
-
-1. Console Firebase → Authentication → Users → Add user
-2. Email: `admin@maisonarome.dz`
-3. Mot de passe: (choisissez un mot de passe sécurisé)
+1. Allez dans **Authentication** > **Users**
+2. Cliquez sur "Add User" > "Create new user"
+3. Email: `votre-email@exemple.com`
+4. Mot de passe: (choisissez un mot de passe sécurisé)
+5. Désactivez "Confirm Email" si vous voulez une connexion immédiate.
 
 ---
 
@@ -164,29 +139,6 @@ npx serve
 
 3. Ouvrez `http://localhost:8000` dans votre navigateur
 
-### Déploiement Firebase Hosting
-
-```bash
-# Installer Firebase CLI
-npm install -g firebase-tools
-
-# Se connecter
-firebase login
-
-# Initialiser le projet
-firebase init hosting
-
-# Déployer
-firebase deploy --only hosting
-```
-
-### Déploiement alternatif
-
-Le site peut être hébergé sur:
-- **Netlify**: Glissez-déposez le dossier
-- **Vercel**: Importez depuis Git
-- **GitHub Pages**: Activez dans les paramètres du repo
-
 ---
 
 ## 🧴 Gestion des produits
@@ -197,56 +149,11 @@ Le site peut être hébergé sur:
 |---------|-----|------------|-------|
 | Spicebomb V&R | MA-SPICE-001 | 15 000 | ❌ |
 | Stronger With You Intensely | MA-SWYI-002 | 14 500 | ✅ |
-| Stronger With You Absolutely | MA-SWYA-003 | 16 000 | ❌ |
-| Dior Homme Intense | MA-DHI-004 | 18 000 | ❌ |
-| Armani Code | MA-AC-005 | 13 500 | ❌ |
-| Scandal Absolu | MA-SCAB-006 | 17 000 | ✅ |
-| Scandal Intense | MA-SCI-007 | 16 500 | ❌ |
-| YSL Myself Absolu | MA-YMA-008 | 19 000 | ❌ |
-| YSL Myself Le Parfum | MA-YMLP-009 | 21 000 | ❌ |
-| Nishane Ani | MA-NANI-010 | 28 000 | ❌ |
-| Xerjoff Alexandria 2 | MA-XA2-011 | 35 000 | ✅ |
-| Versace Eros | MA-VE-012 | 12 000 | ✅ |
-| Dior Homme Parfum | MA-DHP-013 | 22 000 | ❌ |
-| 1 Million Gold | MA-1MG-014 | 14 000 | ✅ |
-| YSL Y | MA-YSLY-015 | 15 500 | ❌ |
-| Terre d'Hermès Le Parfum | MA-TDHLP-016 | 20 000 | ❌ |
-| Bois Impérial | MA-BI-017 | 32 000 | ✅ |
-| Mancera Cedrat Boisé | MA-MCB-018 | 18 000 | ✅ |
+| ... | ... | ... | ... |
 
-### Ajouter des produits à Firestore
+### Structure des données
 
-Via le panel admin ou manuellement dans Firestore:
-
-```javascript
-// Structure d'un document produit
-{
-  "id": "mon-parfum",
-  "sku": "MA-XXX-001",
-  "nameFr": "Nom en français",
-  "nameAr": "الاسم بالعربية",
-  "descriptionFr": "Description en français...",
-  "descriptionAr": "الوصف بالعربية...",
-  "brand": "Nom de la marque",
-  "price": 15000,
-  "stock": 10,
-  "images": [
-    "https://storage.../image1.jpg",
-    "https://storage.../image2.jpg"
-  ],
-  "videos": [
-    "https://storage.../video.mp4"
-  ],
-  "createdAt": Timestamp
-}
-```
-
-### Upload des médias vers Storage
-
-1. Console Firebase → Storage
-2. Créez un dossier `products/`
-3. Uploadez les images et vidéos
-4. Copiez les URLs et mettez à jour Firestore
+Les produits sont stockés dans la table `products` avec les champs `name_fr`, `name_ar`, `description_fr`, `description_ar`, `price`, `stock`, `brand`, `images` (jsonb), `videos` (jsonb).
 
 ---
 
@@ -254,37 +161,7 @@ Via le panel admin ou manuellement dans Firestore:
 
 ### Accès
 - URL: `votre-site.com/admin.html`
-- Mode démo: `admin@maisonarome.dz` / `admin123`
-
-### Fonctionnalités
-
-#### Dashboard
-- Chiffre d'affaires total
-- Nombre de commandes
-- Panier moyen
-- Nombre de produits
-- Commandes récentes
-- Produits populaires
-
-#### Gestion des produits
-- Ajouter/Modifier/Supprimer
-- Upload d'images (2 requises)
-- Upload de vidéos (optionnel)
-- Descriptions FR/AR
-- Gestion du stock
-
-#### Gestion des commandes
-- Liste des commandes
-- Modification du statut
-- Notes internes
-- Export CSV/JSON
-
-#### Paramètres
-- Nom de la boutique
-- Slogan
-- Devise
-- Frais de livraison
-- Codes promo
+- Authentification via les identifiants créés dans Supabase Auth.
 
 ---
 
@@ -300,19 +177,8 @@ Via le panel admin ou manuellement dans Firestore:
     --color-grey: #9a9a9a;
     --color-dark-blue: #1a2744;
     --color-burgundy: #722f37;
-    /* ⚠️ PAS DE DORÉ - interdit par le design */
 }
 ```
-
-### Logo
-Remplacez `assets/images/logo.png` par votre logo.
-
-### Slogan
-Le slogan « Votre identité, en parfum » apparaît dans:
-- Header
-- Hero section
-- Footer
-- Page admin
 
 ---
 
@@ -321,33 +187,6 @@ Le slogan « Votre identité, en parfum » apparaît dans:
 ### Langues supportées
 - 🇫🇷 Français (FR) - par défaut
 - 🇸🇦 Arabe (AR) - avec support RTL
-
-### Changer de langue
-Cliquez sur le bouton langue dans le header (FR/AR)
-
-### Ajouter des traductions
-Modifiez l'objet `translations` dans `app.js`:
-
-```javascript
-const translations = {
-    fr: {
-        "nav.home": "Accueil",
-        // ...
-    },
-    ar: {
-        "nav.home": "الرئيسية",
-        // ...
-    }
-};
-```
-
----
-
-## 📞 Support
-
-Pour toute question ou assistance:
-- Email: contact@maisonarome.dz
-- Téléphone: +213 XX XX XX XX
 
 ---
 
