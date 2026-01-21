@@ -20,8 +20,82 @@ const translations = {
         slogan: "« Votre identité, en parfum »",
         "nav.home": "Accueil",
         "nav.products": "Collection",
+        "nav.delivery": "Livraison",
         "nav.about": "À propos",
         "nav.contact": "Contact",
+        "nav.admin": "Administration",
+        "delivery.page.title": "Livraison en Algérie",
+        "delivery.page.subtitle": "Domicile ou Stop Desk selon votre wilaya. Paiement à la livraison (COD).",
+        "delivery.section.delays.title": "Délais",
+        "delivery.section.delays.text": "En général, la livraison se fait sous 24-48h selon la wilaya et la disponibilité du transporteur.",
+        "delivery.section.modes.title": "Modes de livraison",
+        "delivery.section.modes.domicile": "<strong>Domicile</strong> : livraison à votre adresse.",
+        "delivery.section.modes.stopdesk": "<strong>Stop Desk</strong> : retrait en agence / point relais (selon disponibilité).",
+        "delivery.section.payment.title": "Paiement",
+        "delivery.section.payment.text": "<strong>Paiement à la livraison (COD)</strong> : vous payez à la réception.",
+        "delivery.section.questions.title": "Questions",
+        "delivery.section.questions.text": "Pour toute question (wilaya, frais, suivi), contactez-nous via <a href=\"contact.html\" style=\"color: var(--color-gold);\">Contact</a>.",
+        "about.page.title": "À propos de ScentHaven",
+        "about.page.subtitle": "Votre boutique de parfums de luxe en Algérie.",
+        "about.page.p1": "ScentHaven sélectionne des parfums originaux (bouteilles scellées) et propose aussi des <strong>décants</strong> (achat par ML) pour vous permettre de tester une fragrance avant de l’adopter.",
+        "about.page.p2": "Nous mettons l’accent sur : l’authenticité, la qualité, un service client réactif et une livraison rapide en Algérie.",
+        "about.page.h2.decant": "Pourquoi acheter en décant (par ML) ?",
+        "about.page.p.decant": "Le décant est idéal si vous cherchez un parfum de niche, si vous voulez découvrir une nouvelle marque, ou si vous voulez un format pratique avant de commander une bouteille.",
+        "about.page.h2.question": "Vous avez une question ?",
+        "about.page.p.question": "Contactez-nous via la page <a href=\"contact.html\" style=\"color: var(--color-gold);\">Contact</a> (Instagram / TikTok / email / téléphone).",
+        "contact.page.title": "Contactez ScentHaven",
+        "contact.page.subtitle": "Questions, conseils, disponibilité, livraison : on vous répond rapidement.",
+        "contact.page.links": "Pour consulter les parfums disponibles, allez sur <a href=\"collection.html\" style=\"color: var(--color-gold);\">Collection</a>. Pour les informations de livraison, consultez <a href=\"livraison.html\" style=\"color: var(--color-gold);\">Livraison</a>.",
+        "legal.terms.title": "Conditions générales",
+        "legal.terms.intro": "Cette page présente les conditions générales de vente. Vous pouvez adapter le contenu selon votre activité (prix, livraison, retours, paiement, etc.).",
+        "legal.terms.products.title": "1. Produits",
+        "legal.terms.products.text": "Les produits proposés sont des parfums (bouteilles scellées) et/ou des décants (achat par ML), selon la disponibilité.",
+        "legal.terms.orders.title": "2. Commandes",
+        "legal.terms.orders.text": "Une commande est confirmée après validation des informations client et disponibilité des produits.",
+        "legal.terms.prices.title": "3. Prix",
+        "legal.terms.prices.text": "Les prix sont affichés en DZD. Ils peuvent être mis à jour sans préavis.",
+        "legal.terms.delivery.title": "4. Livraison",
+        "legal.terms.delivery.text": "Voir la page <a href=\"livraison.html\" style=\"color: var(--color-gold);\">Livraison</a> pour les modalités et délais.",
+        "legal.terms.contact.title": "5. Contact",
+        "legal.terms.contact.text": "Pour toute question, contactez-nous via <a href=\"contact.html\" style=\"color: var(--color-gold);\">Contact</a>.",
+        "legal.privacy.title": "Confidentialité",
+        "legal.privacy.intro": "Cette page décrit comment ScentHaven traite vos données (nom, téléphone, adresse) pour gérer vos commandes.",
+        "legal.privacy.data.title": "Données collectées",
+        "legal.privacy.data.text": "Lors d’une commande, nous collectons les informations nécessaires à la livraison et au service client.",
+        "legal.privacy.usage.title": "Utilisation",
+        "legal.privacy.usage.text": "Les données sont utilisées uniquement pour traiter les commandes, la livraison et l’assistance.",
+        "legal.privacy.contact.title": "Contact",
+        "legal.privacy.contact.text": "Pour toute question, contactez-nous via <a href=\"contact.html\" style=\"color: var(--color-gold);\">Contact</a>.",
+        "legal.returns.title": "Retours & Échanges",
+        "legal.returns.intro": "Cette page décrit la politique de retours et échanges. Vous pouvez l’adapter selon vos règles (produits scellés, décants, etc.).",
+        "legal.returns.sealed.title": "Produits scellés",
+        "legal.returns.sealed.text": "Les retours dépendent de l’état du produit et des conditions de vente.",
+        "legal.returns.decants.title": "Décants (achat par ML)",
+        "legal.returns.decants.text": "Les décants étant des produits personnalisés, les retours peuvent être limités (à préciser).",
+        "legal.returns.contact.title": "Contact",
+        "legal.returns.contact.text": "Pour initier une demande, contactez-nous via <a href=\"contact.html\" style=\"color: var(--color-gold);\">Contact</a>.",
+        "checkout.wilayaPlaceholder": "Sélectionner une wilaya",
+        "checkout.deliveryType": "Type de livraison *",
+        "checkout.deliveryType.domicile": "Domicile",
+        "checkout.deliveryType.stopdesk": "Stop Desk",
+        "collection.page.title": "Notre collection de parfums",
+        "collection.page.subtitle": "Parfums de luxe, fragrances de niche, bouteilles scellées et achat par ML (décant) en Algérie.",
+        "collection.page.p1": "ScentHaven sélectionne des parfums originaux et des fragrances d'exception. Vous pouvez acheter une bouteille scellée ou choisir un décant par ML pour tester avant d'adopter.",
+        "collection.page.p2": "Vous avez besoin d'aide pour choisir ? Consultez la page <a href=\"a-propos.html\" style=\"color: var(--color-gold);\">À propos</a> ou contactez-nous via <a href=\"contact.html\" style=\"color: var(--color-gold);\">Contact</a>.",
+        "marquee.luxe": "Luxe",
+        "marquee.elegance": "Élégance",
+        "marquee.raffinement": "Raffinement",
+        "marquee.exclusivite": "Exclusivité",
+        "marquee.authenticite": "Authenticité",
+        "marquee.slogan": "Votre identité, en parfum",
+        "features.delivery.title": "Livraison Rapide",
+        "features.delivery.text": "Livraison express partout en Algérie sous 24-48h",
+        "features.authentic.title": "100% Authentique",
+        "features.authentic.text": "Tous nos parfums sont certifiés originaux",
+        "features.payment.title": "Paiement à la Livraison",
+        "features.payment.text": "Payez en toute sécurité à la réception",
+        "features.service.title": "Service Client",
+        "features.service.text": "Une équipe dédiée à votre satisfaction",
         "hero.slogan": "« Votre identité, en parfum »",
         "hero.cta": "Découvrir la Collection",
         "products.title": "Notre Collection",
@@ -124,8 +198,82 @@ const translations = {
         slogan: "« هويتك، في عطر »",
         "nav.home": "الرئيسية",
         "nav.products": "المجموعة",
+        "nav.delivery": "التوصيل",
         "nav.about": "من نحن",
         "nav.contact": "اتصل بنا",
+        "nav.admin": "الإدارة",
+        "delivery.page.title": "التوصيل في الجزائر",
+        "delivery.page.subtitle": "توصيل للمنزل أو ستوب ديسك حسب ولايتك. الدفع عند الاستلام (COD).",
+        "delivery.section.delays.title": "الآجال",
+        "delivery.section.delays.text": "عادةً يتم التوصيل خلال 24-48 ساعة حسب الولاية وتوفر شركة التوصيل.",
+        "delivery.section.modes.title": "طرق التوصيل",
+        "delivery.section.modes.domicile": "<strong>للمنزل</strong> : توصيل إلى عنوانك.",
+        "delivery.section.modes.stopdesk": "<strong>ستوب ديسك</strong> : استلام من الوكالة / نقطة الاستلام (حسب التوفر).",
+        "delivery.section.payment.title": "الدفع",
+        "delivery.section.payment.text": "<strong>الدفع عند الاستلام (COD)</strong> : تدفع عند الاستلام.",
+        "delivery.section.questions.title": "أسئلة",
+        "delivery.section.questions.text": "لأي استفسار (الولاية، الرسوم، التتبع)، تواصل معنا عبر <a href=\"contact.html\" style=\"color: var(--color-gold);\">اتصل بنا</a>.",
+        "about.page.title": "حول ScentHaven",
+        "about.page.subtitle": "متجرك للعطور الفاخرة في الجزائر.",
+        "about.page.p1": "يختار ScentHaven عطورًا أصلية (قوارير مختومة) ويوفر أيضًا <strong>ديكان</strong> (شراء بالمل) لتجربة العطر قبل اعتماده.",
+        "about.page.p2": "نركز على: الأصالة، الجودة، خدمة عملاء سريعة، وتوصيل سريع داخل الجزائر.",
+        "about.page.h2.decant": "لماذا تشتري ديكان (بالمل)؟",
+        "about.page.p.decant": "الديكان مثالي إذا كنت تبحث عن عطر نيش، أو تريد اكتشاف علامة جديدة، أو تحتاج حجمًا عمليًا قبل طلب قارورة كاملة.",
+        "about.page.h2.question": "هل لديك سؤال؟",
+        "about.page.p.question": "تواصل معنا عبر صفحة <a href=\"contact.html\" style=\"color: var(--color-gold);\">اتصل بنا</a> (إنستغرام / تيك توك / بريد إلكتروني / هاتف).",
+        "contact.page.title": "تواصل مع ScentHaven",
+        "contact.page.subtitle": "أسئلة، نصائح، توفر، توصيل: نرد عليك بسرعة.",
+        "contact.page.links": "للاطلاع على العطور المتوفرة، انتقل إلى <a href=\"collection.html\" style=\"color: var(--color-gold);\">المجموعة</a>. ولمعلومات التوصيل، راجع <a href=\"livraison.html\" style=\"color: var(--color-gold);\">التوصيل</a>.",
+        "legal.terms.title": "الشروط العامة",
+        "legal.terms.intro": "توضح هذه الصفحة الشروط العامة للبيع. يمكنك تعديل المحتوى حسب نشاطك (الأسعار، التوصيل، الإرجاع، الدفع، إلخ).",
+        "legal.terms.products.title": "1. المنتجات",
+        "legal.terms.products.text": "المنتجات المعروضة هي عطور (قوارير مختومة) و/أو ديكان (شراء بالمل) حسب التوفر.",
+        "legal.terms.orders.title": "2. الطلبات",
+        "legal.terms.orders.text": "يتم تأكيد الطلب بعد التحقق من معلومات العميل وتوفر المنتجات.",
+        "legal.terms.prices.title": "3. الأسعار",
+        "legal.terms.prices.text": "الأسعار معروضة بالدينار الجزائري ويمكن تحديثها دون إشعار مسبق.",
+        "legal.terms.delivery.title": "4. التوصيل",
+        "legal.terms.delivery.text": "راجع صفحة <a href=\"livraison.html\" style=\"color: var(--color-gold);\">التوصيل</a> لمعرفة الشروط والآجال.",
+        "legal.terms.contact.title": "5. التواصل",
+        "legal.terms.contact.text": "لأي سؤال، تواصل معنا عبر <a href=\"contact.html\" style=\"color: var(--color-gold);\">اتصل بنا</a>.",
+        "legal.privacy.title": "الخصوصية",
+        "legal.privacy.intro": "تشرح هذه الصفحة كيف يتعامل ScentHaven مع بياناتك (الاسم، الهاتف، العنوان) لإدارة طلباتك.",
+        "legal.privacy.data.title": "البيانات المجمعة",
+        "legal.privacy.data.text": "عند إجراء طلب، نجمع المعلومات اللازمة للتوصيل وخدمة العملاء.",
+        "legal.privacy.usage.title": "الاستخدام",
+        "legal.privacy.usage.text": "تُستخدم البيانات فقط لمعالجة الطلبات والتوصيل والدعم.",
+        "legal.privacy.contact.title": "التواصل",
+        "legal.privacy.contact.text": "لأي سؤال، تواصل معنا عبر <a href=\"contact.html\" style=\"color: var(--color-gold);\">اتصل بنا</a>.",
+        "legal.returns.title": "الإرجاع والاستبدال",
+        "legal.returns.intro": "تصف هذه الصفحة سياسة الإرجاع والاستبدال. يمكنك تعديلها حسب قواعدك (منتجات مختومة، ديكان، إلخ).",
+        "legal.returns.sealed.title": "المنتجات المختومة",
+        "legal.returns.sealed.text": "يعتمد الإرجاع على حالة المنتج وشروط البيع.",
+        "legal.returns.decants.title": "الديكان (شراء بالمل)",
+        "legal.returns.decants.text": "نظرًا لأن الديكان منتجات مخصصة، قد تكون عمليات الإرجاع محدودة (يتم تحديدها).",
+        "legal.returns.contact.title": "التواصل",
+        "legal.returns.contact.text": "لبدء طلب، تواصل معنا عبر <a href=\"contact.html\" style=\"color: var(--color-gold);\">اتصل بنا</a>.",
+        "checkout.wilayaPlaceholder": "اختر ولاية",
+        "checkout.deliveryType": "نوع التوصيل *",
+        "checkout.deliveryType.domicile": "للمنزل",
+        "checkout.deliveryType.stopdesk": "ستوب ديسك",
+        "collection.page.title": "مجموعة العطور لدينا",
+        "collection.page.subtitle": "عطور فاخرة، عطور نيش، قوارير مختومة وشراء بالمل (ديكان) في الجزائر.",
+        "collection.page.p1": "يختار ScentHaven عطورًا أصلية وروائح استثنائية. يمكنك شراء قارورة مختومة أو اختيار ديكان بالمل للتجربة قبل الاعتماد.",
+        "collection.page.p2": "تحتاج مساعدة في الاختيار؟ راجع صفحة <a href=\"a-propos.html\" style=\"color: var(--color-gold);\">من نحن</a> أو تواصل معنا عبر <a href=\"contact.html\" style=\"color: var(--color-gold);\">اتصل بنا</a>.",
+        "marquee.luxe": "فخامة",
+        "marquee.elegance": "أناقة",
+        "marquee.raffinement": "رقي",
+        "marquee.exclusivite": "حصرية",
+        "marquee.authenticite": "أصالة",
+        "marquee.slogan": "هويتك، في عطر",
+        "features.delivery.title": "توصيل سريع",
+        "features.delivery.text": "توصيل سريع في جميع أنحاء الجزائر خلال 24-48 ساعة",
+        "features.authentic.title": "100% أصلي",
+        "features.authentic.text": "جميع عطورنا مضمونة الأصالة",
+        "features.payment.title": "الدفع عند الاستلام",
+        "features.payment.text": "ادفع بأمان عند الاستلام",
+        "features.service.title": "خدمة العملاء",
+        "features.service.text": "فريق مخصص لرضاك",
         "hero.slogan": "« هويتك، في عطر »",
         "hero.cta": "اكتشف المجموعة",
         "products.title": "مجموعتنا",
@@ -548,52 +696,56 @@ let state = {
 // =============================================
 // DOM ELEMENTS
 // =============================================
-const elements = {
-    header: document.getElementById('header'),
-    navMain: document.getElementById('nav-main'),
-    menuToggle: document.getElementById('menu-toggle'),
-    menuOverlay: document.getElementById('menu-overlay'),
-    langToggle: document.getElementById('lang-toggle'),
-    currentLang: document.getElementById('current-lang'),
-    cartBtn: document.getElementById('cart-btn'),
-    cartCount: document.getElementById('cart-count'),
-    cartDrawer: document.getElementById('cart-drawer'),
-    cartClose: document.getElementById('cart-close'),
-    cartItems: document.getElementById('cart-items'),
-    cartEmpty: document.getElementById('cart-empty'),
-    cartFooter: document.getElementById('cart-footer'),
-    cartSubtotal: document.getElementById('cart-subtotal'),
-    cartOverlay: document.getElementById('cart-overlay'),
-    btnCheckout: document.getElementById('btn-checkout'),
-    productsGrid: document.getElementById('products-grid'),
-    productsLoading: document.getElementById('products-loading'),
-    searchInput: document.getElementById('search-input'),
-    filterPrice: document.getElementById('filter-price'),
-    filterAvailability: document.getElementById('filter-availability'),
-    sortBy: document.getElementById('sort-by'),
-    productModal: document.getElementById('product-modal'),
-    modalClose: document.getElementById('modal-close'),
-    galleryMain: document.getElementById('gallery-main'),
-    galleryMainImg: document.getElementById('gallery-main-img'),
-    galleryThumbnails: document.getElementById('gallery-thumbnails'),
-    modalBrand: document.getElementById('modal-brand'),
-    modalName: document.getElementById('modal-name'),
-    modalPrice: document.getElementById('modal-price'),
-    modalDescription: document.getElementById('modal-description'),
-    modalSku: document.getElementById('modal-sku'),
-    modalStock: document.getElementById('modal-stock'),
-    qtyMinus: document.getElementById('qty-minus'),
-    qtyPlus: document.getElementById('qty-plus'),
-    qtyInput: document.getElementById('qty-input'),
-    btnAddToCart: document.getElementById('btn-add-to-cart'),
-    checkoutModal: document.getElementById('checkout-modal'),
-    checkoutClose: document.getElementById('checkout-close'),
-    checkoutForm: document.getElementById('checkout-form'),
-    summaryItems: document.getElementById('summary-items'),
-    summaryShipping: document.getElementById('summary-shipping'),
-    summaryTotal: document.getElementById('summary-total'),
-    toastContainer: document.getElementById('toast-container')
-};
+let elements = {};
+
+function initElements() {
+    elements = {
+        header: document.getElementById('header'),
+        navMain: document.getElementById('nav-main'),
+        menuToggle: document.getElementById('menu-toggle'),
+        menuOverlay: document.getElementById('menu-overlay'),
+        langToggle: document.getElementById('lang-toggle'),
+        currentLang: document.getElementById('current-lang'),
+        cartBtn: document.getElementById('cart-btn'),
+        cartCount: document.getElementById('cart-count'),
+        cartDrawer: document.getElementById('cart-drawer'),
+        cartClose: document.getElementById('cart-close'),
+        cartItems: document.getElementById('cart-items'),
+        cartEmpty: document.getElementById('cart-empty'),
+        cartFooter: document.getElementById('cart-footer'),
+        cartSubtotal: document.getElementById('cart-subtotal'),
+        cartOverlay: document.getElementById('cart-overlay'),
+        btnCheckout: document.getElementById('btn-checkout'),
+        productsGrid: document.getElementById('products-grid'),
+        productsLoading: document.getElementById('products-loading'),
+        searchInput: document.getElementById('search-input'),
+        filterPrice: document.getElementById('filter-price'),
+        filterAvailability: document.getElementById('filter-availability'),
+        sortBy: document.getElementById('sort-by'),
+        productModal: document.getElementById('product-modal'),
+        modalClose: document.getElementById('modal-close'),
+        galleryMain: document.getElementById('gallery-main'),
+        galleryMainImg: document.getElementById('gallery-main-img'),
+        galleryThumbnails: document.getElementById('gallery-thumbnails'),
+        modalBrand: document.getElementById('modal-brand'),
+        modalName: document.getElementById('modal-name'),
+        modalPrice: document.getElementById('modal-price'),
+        modalDescription: document.getElementById('modal-description'),
+        modalSku: document.getElementById('modal-sku'),
+        modalStock: document.getElementById('modal-stock'),
+        qtyMinus: document.getElementById('qty-minus'),
+        qtyPlus: document.getElementById('qty-plus'),
+        qtyInput: document.getElementById('qty-input'),
+        btnAddToCart: document.getElementById('btn-add-to-cart'),
+        checkoutModal: document.getElementById('checkout-modal'),
+        checkoutClose: document.getElementById('checkout-close'),
+        checkoutForm: document.getElementById('checkout-form'),
+        summaryItems: document.getElementById('summary-items'),
+        summaryShipping: document.getElementById('summary-shipping'),
+        summaryTotal: document.getElementById('summary-total'),
+        toastContainer: document.getElementById('toast-container')
+    };
+}
 
 // =============================================
 // UTILITY FUNCTIONS
@@ -611,6 +763,11 @@ function updateTranslations() {
         const key = el.getAttribute('data-i18n');
         el.textContent = t(key);
     });
+
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        el.innerHTML = t(key);
+    });
     
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         const key = el.getAttribute('data-i18n-placeholder');
@@ -619,6 +776,7 @@ function updateTranslations() {
 }
 
 function showToast(message, type = 'success') {
+    if (!elements.toastContainer) return;
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
     toast.innerHTML = `
@@ -692,6 +850,7 @@ function fixProductImages(product) {
 }
 
 async function loadProducts() {
+    if (!elements.productsGrid || !elements.productsLoading) return;
     elements.productsLoading.style.display = 'grid';
     elements.productsGrid.innerHTML = '';
     
@@ -735,6 +894,7 @@ async function loadProducts() {
 }
 
 function renderProducts(products) {
+    if (!elements.productsGrid) return;
     elements.productsGrid.innerHTML = products.map(product => {
         const name = state.currentLang === 'fr' ? (product.nameFr || product.name || 'Produit') : (product.nameAr || product.name || 'منتج');
         const videos = getValidVideoUrls(product.videos);
@@ -852,6 +1012,9 @@ function renderProducts(products) {
 }
 
 function filterAndSortProducts() {
+    if (!elements.searchInput || !elements.filterPrice || !elements.filterAvailability || !elements.sortBy) {
+        return;
+    }
     let filtered = [...state.products];
     
     // Search
@@ -926,6 +1089,7 @@ function updateSizeBtnStyle(btn, isSelected) {
 }
 
 function openProductModal(productId) {
+    if (!elements.productModal) return;
     const product = state.products.find(p => p.id === productId);
     if (!product) return;
     
@@ -964,11 +1128,11 @@ function openProductModal(productId) {
         stockStatus = stock > 5 ? t('product.inStock') : stock > 0 ? t('product.lowStock') : t('product.outOfStock');
     }
     
-    elements.modalBrand.textContent = product.brand || '';
-    elements.modalName.textContent = name;
-    elements.modalDescription.textContent = description;
-    elements.modalSku.textContent = product.sku || '';
-    elements.modalStock.textContent = stockStatus;
+    if (elements.modalBrand) elements.modalBrand.textContent = product.brand || '';
+    if (elements.modalName) elements.modalName.textContent = name;
+    if (elements.modalDescription) elements.modalDescription.textContent = description;
+    if (elements.modalSku) elements.modalSku.textContent = product.sku || '';
+    if (elements.modalStock) elements.modalStock.textContent = stockStatus;
     
     // Size selector container
     const sizeSelectorContainer = document.getElementById('size-selector-container');
@@ -1035,10 +1199,10 @@ function openProductModal(productId) {
                     mlOptions.style.display = 'none';
                     bottleOptions.style.display = 'block';
                     state.selectedSize = null;
-                    elements.modalPrice.textContent = formatPrice(product.price);
+                    if (elements.modalPrice) elements.modalPrice.textContent = formatPrice(product.price);
                 }
                 
-                elements.btnAddToCart.disabled = false;
+                if (elements.btnAddToCart) elements.btnAddToCart.disabled = false;
             });
         });
         
@@ -1053,7 +1217,7 @@ function openProductModal(productId) {
                 updateSizeBtnStyle(btn, true);
                 
                 state.selectedSize = parseInt(btn.dataset.size);
-                elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
+                if (elements.modalPrice) elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
             });
         });
         
@@ -1063,7 +1227,7 @@ function openProductModal(productId) {
             firstAvailableBtn.click();
         }
         
-        elements.btnAddToCart.disabled = isOutOfStock;
+        if (elements.btnAddToCart) elements.btnAddToCart.disabled = isOutOfStock;
         
     } else if (isDecant && sizeSelectorContainer) {
         // Show size selector, hide quantity
@@ -1086,7 +1250,7 @@ function openProductModal(productId) {
         
         // Set default selected size
         state.selectedSize = validSizes[0] || 10;
-        elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
+        if (elements.modalPrice) elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
         
         // Apply initial styles and add click handlers for size buttons
         document.querySelectorAll('.size-btn').forEach(btn => {
@@ -1102,25 +1266,29 @@ function openProductModal(productId) {
                 updateSizeBtnStyle(btn, true);
                 
                 state.selectedSize = parseInt(btn.dataset.size);
-                elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
+                if (elements.modalPrice) elements.modalPrice.textContent = formatPrice(pricePerMl * state.selectedSize);
             });
         });
         
-        elements.btnAddToCart.disabled = validSizes.length === 0;
+        if (elements.btnAddToCart) elements.btnAddToCart.disabled = validSizes.length === 0;
     } else {
         // Bottle sale - show quantity, hide size selector
         if (sizeSelectorContainer) sizeSelectorContainer.style.display = 'none';
         if (qtyContainer) qtyContainer.style.display = 'flex';
         
-        elements.modalPrice.textContent = formatPrice(product.price || 0);
-        elements.qtyInput.value = 1;
-        elements.qtyInput.max = stock;
-        elements.btnAddToCart.disabled = isOutOfStock;
+        if (elements.modalPrice) elements.modalPrice.textContent = formatPrice(product.price || 0);
+        if (elements.qtyInput) {
+            elements.qtyInput.value = 1;
+            elements.qtyInput.max = stock;
+        }
+        if (elements.btnAddToCart) elements.btnAddToCart.disabled = isOutOfStock;
     }
     
     // Gallery
-    elements.galleryMainImg.src = mainImage;
-    elements.galleryMainImg.alt = name;
+    if (elements.galleryMainImg) {
+        elements.galleryMainImg.src = mainImage;
+        elements.galleryMainImg.alt = name;
+    }
     
     const images = product.images || [];
     const videos = getValidVideoUrls(product.videos);
@@ -1138,7 +1306,7 @@ function openProductModal(productId) {
         `).join('');
     }
     
-    elements.galleryThumbnails.innerHTML = thumbsHTML;
+    if (elements.galleryThumbnails) elements.galleryThumbnails.innerHTML = thumbsHTML;
     
     // Thumbnail click handlers
     document.querySelectorAll('.gallery-thumb').forEach(thumb => {
@@ -1146,6 +1314,7 @@ function openProductModal(productId) {
             document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
             thumb.classList.add('active');
             
+            if (!elements.galleryMain) return;
             if (thumb.dataset.type === 'video') {
                 elements.galleryMain.innerHTML = `<video src="${thumb.dataset.src}" controls autoplay></video>`;
             } else {
@@ -1159,6 +1328,7 @@ function openProductModal(productId) {
 }
 
 function closeProductModal() {
+    if (!elements.productModal) return;
     elements.productModal.classList.remove('active');
     document.body.style.overflow = '';
     state.currentProduct = null;
@@ -1227,8 +1397,12 @@ function addToCart(productId, quantity = 1, selectedSize = null, purchaseType = 
     showToast(t('toast.addedToCart'));
     
     // Animation
-    elements.cartCount.style.transform = 'scale(1.3)';
-    setTimeout(() => elements.cartCount.style.transform = '', 200);
+    if (elements.cartCount) {
+        elements.cartCount.style.transform = 'scale(1.3)';
+        setTimeout(() => {
+            if (elements.cartCount) elements.cartCount.style.transform = '';
+        }, 200);
+    }
 }
 
 function removeFromCart(cartItemId) {
@@ -1257,7 +1431,12 @@ function updateCartItemQuantity(cartItemId, delta) {
 
 function updateCart() {
     const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-    elements.cartCount.textContent = totalItems;
+    if (elements.cartCount) elements.cartCount.textContent = totalItems;
+
+    // If the cart drawer UI doesn't exist on this page, stop here (count is still updated)
+    if (!elements.cartItems || !elements.cartEmpty || !elements.cartFooter || !elements.cartSubtotal) {
+        return;
+    }
     
     if (state.cart.length === 0) {
         elements.cartEmpty.style.display = 'flex';
@@ -1331,12 +1510,14 @@ function updateCart() {
 }
 
 function openCart() {
+    if (!elements.cartDrawer || !elements.cartOverlay) return;
     elements.cartDrawer.classList.add('active');
     elements.cartOverlay.classList.add('active');
     document.body.style.overflow = 'hidden';
 }
 
 function closeCart() {
+    if (!elements.cartDrawer || !elements.cartOverlay) return;
     elements.cartDrawer.classList.remove('active');
     elements.cartOverlay.classList.remove('active');
     document.body.style.overflow = '';
@@ -1348,8 +1529,12 @@ function closeCart() {
 let checkoutSubtotal = 0;
 
 function getShippingFee() {
-    const wilaya = document.getElementById('checkout-wilaya').value;
-    const deliveryType = document.getElementById('checkout-delivery-type').value;
+    const wilayaEl = document.getElementById('checkout-wilaya');
+    const deliveryTypeEl = document.getElementById('checkout-delivery-type');
+    if (!wilayaEl || !deliveryTypeEl) return 0;
+
+    const wilaya = wilayaEl.value;
+    const deliveryType = deliveryTypeEl.value;
     
     if (!wilaya || !shippingRates[wilaya]) return 0;
     
@@ -1358,6 +1543,8 @@ function getShippingFee() {
 }
 
 function updateCheckoutSummary() {
+    if (!elements.summaryShipping || !elements.summaryTotal) return;
+
     const shippingFee = getShippingFee();
     const total = checkoutSubtotal + shippingFee;
     
@@ -1366,7 +1553,10 @@ function updateCheckoutSummary() {
     
     // Disable submit if shipping not available
     const submitBtn = document.getElementById('btn-place-order');
-    const wilaya = document.getElementById('checkout-wilaya').value;
+    const wilayaEl = document.getElementById('checkout-wilaya');
+    if (!submitBtn || !wilayaEl) return;
+
+    const wilaya = wilayaEl.value;
     if (wilaya && shippingFee === 0) {
         submitBtn.disabled = true;
         elements.summaryShipping.textContent = 'Non desservi';
@@ -1378,6 +1568,8 @@ function updateCheckoutSummary() {
 }
 
 function openCheckout() {
+    if (!elements.checkoutModal || !elements.summaryItems) return;
+
     closeCart();
     
     checkoutSubtotal = 0;
@@ -1417,6 +1609,7 @@ function openCheckout() {
 }
 
 function closeCheckout() {
+    if (!elements.checkoutModal) return;
     elements.checkoutModal.classList.remove('active');
     document.body.style.overflow = '';
 }
@@ -1425,6 +1618,7 @@ async function submitOrder(e) {
     e.preventDefault();
     
     const submitBtn = document.getElementById('btn-place-order');
+    if (!submitBtn) return;
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<span class="loading-spinner"></span>';
     
@@ -1495,7 +1689,7 @@ async function submitOrder(e) {
         state.cart = [];
         updateCart();
         closeCheckout();
-        elements.checkoutForm.reset();
+        if (elements.checkoutForm) elements.checkoutForm.reset();
         
         showToast(t('toast.orderSuccess'));
     } catch (error) {
@@ -1512,7 +1706,7 @@ async function submitOrder(e) {
 // =============================================
 function toggleLanguage() {
     state.currentLang = state.currentLang === 'fr' ? 'ar' : 'fr';
-    elements.currentLang.textContent = state.currentLang.toUpperCase();
+    if (elements.currentLang) elements.currentLang.textContent = state.currentLang.toUpperCase();
     
     // Update direction
     document.documentElement.dir = state.currentLang === 'ar' ? 'rtl' : 'ltr';
@@ -1527,6 +1721,7 @@ function toggleLanguage() {
 // HEADER SCROLL
 // =============================================
 function handleScroll() {
+    if (!elements.header) return;
     if (window.scrollY > 50) {
         elements.header.classList.add('scrolled');
     } else {
@@ -1538,6 +1733,7 @@ function handleScroll() {
 // MOBILE MENU
 // =============================================
 function toggleMobileMenu() {
+    if (!elements.navMain || !elements.menuOverlay) return;
     const isOpening = !elements.navMain.classList.contains('active');
     elements.navMain.classList.toggle('active');
     elements.menuOverlay.classList.toggle('active');
@@ -1550,6 +1746,7 @@ function toggleMobileMenu() {
 }
 
 function closeMobileMenu() {
+    if (!elements.navMain || !elements.menuOverlay || !elements.menuToggle) return;
     elements.navMain.classList.remove('active');
     elements.menuOverlay.classList.remove('active');
     document.body.classList.remove('no-scroll');
@@ -1595,6 +1792,14 @@ function checkUrlForProduct() {
     const productId = urlParams.get('product');
     
     if (productId) {
+        const hasProductsGrid = !!document.getElementById('products-grid');
+        const currentPage = (window.location.pathname || '').toLowerCase();
+        const isCollectionPage = currentPage.endsWith('/collection.html') || currentPage.endsWith('collection.html');
+        if (!hasProductsGrid && !isCollectionPage) {
+            window.location.href = `collection.html?product=${encodeURIComponent(productId)}`;
+            return;
+        }
+
         // Wait a bit for products to load, then open modal
         setTimeout(() => {
             const product = state.products.find(p => 
@@ -1628,6 +1833,7 @@ function getProductShareLink(productId) {
 // =============================================
 function handleQuantityChange(delta) {
     if (!state.currentProduct) return;
+    if (!elements.qtyInput) return;
     
     let value = parseInt(elements.qtyInput.value) + delta;
     value = Math.max(1, Math.min(value, state.currentProduct.stock));
@@ -1642,8 +1848,8 @@ function initEventListeners() {
     window.addEventListener('scroll', handleScroll);
     
     // Mobile menu
-    elements.menuToggle.addEventListener('click', toggleMobileMenu);
-    elements.menuOverlay.addEventListener('click', closeMobileMenu);
+    if (elements.menuToggle) elements.menuToggle.addEventListener('click', toggleMobileMenu);
+    if (elements.menuOverlay) elements.menuOverlay.addEventListener('click', closeMobileMenu);
     
     // Mobile menu links - rely on native anchor scroll, just close menu
     document.querySelectorAll('#nav-main a').forEach(link => {
@@ -1653,49 +1859,59 @@ function initEventListeners() {
     });
     
     // Language toggle
-    elements.langToggle.addEventListener('click', toggleLanguage);
+    if (elements.langToggle) elements.langToggle.addEventListener('click', toggleLanguage);
     
     // Cart
-    elements.cartBtn.addEventListener('click', openCart);
-    elements.cartClose.addEventListener('click', closeCart);
-    elements.cartOverlay.addEventListener('click', closeCart);
-    elements.btnCheckout.addEventListener('click', openCheckout);
+    if (elements.cartBtn) elements.cartBtn.addEventListener('click', openCart);
+    if (elements.cartClose) elements.cartClose.addEventListener('click', closeCart);
+    if (elements.cartOverlay) elements.cartOverlay.addEventListener('click', closeCart);
+    if (elements.btnCheckout) elements.btnCheckout.addEventListener('click', openCheckout);
     
     // Product modal
-    elements.modalClose.addEventListener('click', closeProductModal);
-    elements.productModal.addEventListener('click', (e) => {
-        if (e.target === elements.productModal) closeProductModal();
-    });
+    if (elements.modalClose) elements.modalClose.addEventListener('click', closeProductModal);
+    if (elements.productModal) {
+        elements.productModal.addEventListener('click', (e) => {
+            if (e.target === elements.productModal) closeProductModal();
+        });
+    }
     
     // Quantity controls
-    elements.qtyMinus.addEventListener('click', () => handleQuantityChange(-1));
-    elements.qtyPlus.addEventListener('click', () => handleQuantityChange(1));
-    elements.qtyInput.addEventListener('change', () => {
-        let value = parseInt(elements.qtyInput.value);
-        if (state.currentProduct) {
-            value = Math.max(1, Math.min(value, state.currentProduct.stock));
-        }
-        elements.qtyInput.value = value;
-    });
+    if (elements.qtyMinus) elements.qtyMinus.addEventListener('click', () => handleQuantityChange(-1));
+    if (elements.qtyPlus) elements.qtyPlus.addEventListener('click', () => handleQuantityChange(1));
+    if (elements.qtyInput) {
+        elements.qtyInput.addEventListener('change', () => {
+            let value = parseInt(elements.qtyInput.value);
+            if (state.currentProduct) {
+                value = Math.max(1, Math.min(value, state.currentProduct.stock));
+            }
+            elements.qtyInput.value = value;
+        });
+    }
     
     // Add to cart from modal
-    elements.btnAddToCart.addEventListener('click', () => {
-        if (state.currentProduct) {
-            addToCart(state.currentProduct.id, parseInt(elements.qtyInput.value));
-            closeProductModal();
-        }
-    });
+    if (elements.btnAddToCart) {
+        elements.btnAddToCart.addEventListener('click', () => {
+            if (state.currentProduct && elements.qtyInput) {
+                addToCart(state.currentProduct.id, parseInt(elements.qtyInput.value));
+                closeProductModal();
+            }
+        });
+    }
     
     // Checkout
-    elements.checkoutClose.addEventListener('click', closeCheckout);
-    elements.checkoutModal.addEventListener('click', (e) => {
-        if (e.target === elements.checkoutModal) closeCheckout();
-    });
-    elements.checkoutForm.addEventListener('submit', submitOrder);
+    if (elements.checkoutClose) elements.checkoutClose.addEventListener('click', closeCheckout);
+    if (elements.checkoutModal) {
+        elements.checkoutModal.addEventListener('click', (e) => {
+            if (e.target === elements.checkoutModal) closeCheckout();
+        });
+    }
+    if (elements.checkoutForm) elements.checkoutForm.addEventListener('submit', submitOrder);
     
     // Shipping calculation on wilaya/delivery type change
-    document.getElementById('checkout-wilaya').addEventListener('change', updateCheckoutSummary);
-    document.getElementById('checkout-delivery-type').addEventListener('change', updateCheckoutSummary);
+    const wilayaSelect = document.getElementById('checkout-wilaya');
+    if (wilayaSelect) wilayaSelect.addEventListener('change', updateCheckoutSummary);
+    const deliveryTypeSelect = document.getElementById('checkout-delivery-type');
+    if (deliveryTypeSelect) deliveryTypeSelect.addEventListener('change', updateCheckoutSummary);
     
     // Payment options
     document.querySelectorAll('.payment-option').forEach(option => {
@@ -1707,10 +1923,10 @@ function initEventListeners() {
     });
     
     // Filters
-    elements.searchInput.addEventListener('input', debounce(filterAndSortProducts, 300));
-    elements.filterPrice.addEventListener('change', filterAndSortProducts);
-    elements.filterAvailability.addEventListener('change', filterAndSortProducts);
-    elements.sortBy.addEventListener('change', filterAndSortProducts);
+    if (elements.searchInput) elements.searchInput.addEventListener('input', debounce(filterAndSortProducts, 300));
+    if (elements.filterPrice) elements.filterPrice.addEventListener('change', filterAndSortProducts);
+    if (elements.filterAvailability) elements.filterAvailability.addEventListener('change', filterAndSortProducts);
+    if (elements.sortBy) elements.sortBy.addEventListener('change', filterAndSortProducts);
     
     // Smooth scroll for nav links
     document.querySelectorAll('a[href^="#"]').forEach(link => {
@@ -1802,6 +2018,151 @@ function initHeroCarousel() {
         hero.addEventListener('mouseenter', stopAutoplay);
         hero.addEventListener('mouseleave', startAutoplay);
     }
+}
+
+function initBestsellersScroll() {
+    const scroller = document.querySelector('.bestsellers-scroll');
+    if (!scroller) return;
+
+    const firstCard = scroller.querySelector('.bestseller-card');
+    if (!firstCard) return;
+
+    let autoplayInterval;
+    let isPointerDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let didDrag = false;
+    let preventClick = false;
+    let isPaused = false;
+
+    const getStep = () => {
+        const cardWidth = firstCard.getBoundingClientRect().width || 0;
+        const styles = window.getComputedStyle(scroller);
+        const gap = parseFloat(styles.gap || styles.columnGap || '0') || 0;
+        return cardWidth + gap;
+    };
+
+    const stopAutoplay = () => {
+        if (autoplayInterval) {
+            clearInterval(autoplayInterval);
+            autoplayInterval = undefined;
+        }
+    };
+
+    const startAutoplay = () => {
+        stopAutoplay();
+        autoplayInterval = setInterval(() => {
+            if (isPaused || isPointerDown) return;
+
+            const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+            if (maxScroll <= 0) return;
+
+            const nearEnd = scroller.scrollLeft >= maxScroll - 5;
+            if (nearEnd) {
+                scroller.scrollTo({ left: 0, behavior: 'smooth' });
+                return;
+            }
+
+            const step = getStep();
+            const nextLeft = Math.min(scroller.scrollLeft + step, maxScroll);
+            scroller.scrollTo({ left: nextLeft, behavior: 'smooth' });
+        }, 2500);
+    };
+
+    const pause = () => {
+        isPaused = true;
+        stopAutoplay();
+    };
+
+    const resume = () => {
+        isPaused = false;
+        startAutoplay();
+    };
+
+    scroller.addEventListener('mouseenter', pause);
+    scroller.addEventListener('mouseleave', resume);
+    scroller.addEventListener('focusin', pause);
+    scroller.addEventListener('focusout', resume);
+
+    scroller.addEventListener(
+        'wheel',
+        (e) => {
+            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+            e.preventDefault();
+            scroller.scrollLeft += e.deltaY;
+        },
+        { passive: false }
+    );
+
+    scroller.addEventListener(
+        'pointerdown',
+        (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+            isPointerDown = true;
+            didDrag = false;
+            scroller.classList.add('is-dragging');
+            startX = e.clientX;
+            startScrollLeft = scroller.scrollLeft;
+            pause();
+
+            if (typeof scroller.setPointerCapture === 'function') {
+                scroller.setPointerCapture(e.pointerId);
+            }
+        },
+        { passive: true }
+    );
+
+    scroller.addEventListener(
+        'pointermove',
+        (e) => {
+            if (!isPointerDown) return;
+            const dx = e.clientX - startX;
+            if (Math.abs(dx) > 6) didDrag = true;
+            scroller.scrollLeft = startScrollLeft - dx;
+            if (e.pointerType === 'mouse') e.preventDefault();
+        },
+        { passive: false }
+    );
+
+    const endDrag = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        scroller.classList.remove('is-dragging');
+
+        if (didDrag) {
+            preventClick = true;
+            setTimeout(() => {
+                preventClick = false;
+            }, 0);
+
+            const step = getStep();
+            if (step > 0) {
+                const target = Math.round(scroller.scrollLeft / step) * step;
+                scroller.scrollTo({ left: target, behavior: 'smooth' });
+            }
+        }
+
+        setTimeout(() => {
+            if (!isPaused) resume();
+        }, 1000);
+    };
+
+    scroller.addEventListener('pointerup', endDrag);
+    scroller.addEventListener('pointercancel', endDrag);
+    scroller.addEventListener('pointerleave', endDrag);
+
+    scroller.addEventListener(
+        'click',
+        (e) => {
+            if (!preventClick) return;
+            e.preventDefault();
+            e.stopPropagation();
+        },
+        true
+    );
+
+    startAutoplay();
 }
 
 // =============================================
@@ -1934,18 +2295,21 @@ async function loadSettings() {
 }
 
 async function init() {
-    console.log('🌸 ScentHaven - Votre identité, en parfum');
-    
+    initElements();
     await loadSettings();
     updateTranslations();
     initEventListeners();
-    await loadProducts();
+
+    if (elements.productsGrid) {
+        await loadProducts();
+    }
     updateCart();
     initBackToTop();
     
     // Initialize animations and carousel
     setTimeout(() => {
         initHeroCarousel();
+        initBestsellersScroll();
         initScrollAnimations();
         initParallax();
         initCursorFollower();

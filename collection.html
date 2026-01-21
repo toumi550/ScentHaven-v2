@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection de parfums en Algérie - ScentHaven</title>
+    <meta name="description" content="Découvrez la collection ScentHaven : parfums de luxe, fragrances de niche, bouteilles scellées et achat par ML (décant) en Algérie.">
+    <meta name="keywords" content="parfum Algérie, parfums de luxe, parfum original, decant, achat par ml, parfumerie Algérie">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://scenthavendz.com/collection.html">
+    <meta property="og:title" content="Collection de parfums en Algérie - ScentHaven">
+    <meta property="og:description" content="Parfums de luxe, niches, bouteilles scellées et achat par ML (décant) en Algérie.">
+    <meta property="og:image" content="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://scenthavendz.com/collection.html">
+    <meta property="twitter:title" content="Collection de parfums en Algérie - ScentHaven">
+    <meta property="twitter:description" content="Parfums de luxe, niches, bouteilles scellées et achat par ML (décant) en Algérie.">
+    <meta property="twitter:image" content="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="canonical" href="https://scenthavendz.com/collection.html">
+    <link rel="alternate" hreflang="fr" href="https://scenthavendz.com/collection.html" />
+    <link rel="alternate" hreflang="ar" href="https://scenthavendz.com/collection.html" />
+    <link rel="alternate" hreflang="x-default" href="https://scenthavendz.com/collection.html" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Collection de parfums en Algérie - ScentHaven",
+        "description": "Découvrez la collection ScentHaven : parfums de luxe, fragrances de niche, bouteilles scellées et achat par ML (décant) en Algérie.",
+        "url": "https://scenthavendz.com/collection.html",
+        "mainEntity": {
+            "@type": "Store",
+            "name": "ScentHaven",
+            "url": "https://scenthavendz.com/",
+            "logo": "https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0",
+            "priceRange": "$$$$",
+            "currenciesAccepted": "DZD"
+        }
+    }
+    </script>
+</head>
+<body>
+    <header class="header" id="header">
+        <div class="header-top">
+            <span class="slogan" data-i18n="slogan">« Votre identité, en parfum »</span>
+        </div>
+        <div class="header-main">
+            <a href="/" class="logo">
+                <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0" alt="ScentHaven">
+                <span class="logo-text">ScentHaven</span>
+            </a>
+
+            <nav class="nav-main" id="nav-main">
+                <a href="/" data-i18n="nav.home">Accueil</a>
+                <a href="collection.html" data-i18n="nav.products">Collection</a>
+                <a href="livraison.html" data-i18n="nav.delivery">Livraison</a>
+                <a href="a-propos.html" data-i18n="nav.about">À propos</a>
+                <a href="contact.html" data-i18n="nav.contact">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="lang-toggle" id="lang-toggle" aria-label="Changer de langue">
+                    <span id="current-lang">FR</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </button>
+
+                <button class="header-action-btn" id="search-btn" aria-label="Rechercher">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+
+                <button class="header-action-btn" id="cart-btn" aria-label="Panier">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+
+                <button class="menu-toggle" id="menu-toggle" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="menu-overlay" id="menu-overlay"></div>
+
+    <section class="products-section" id="products">
+        <div class="container">
+            <div class="section-header">
+                <h1 data-i18n="collection.page.title">Notre collection de parfums</h1>
+                <p data-i18n="collection.page.subtitle">Parfums de luxe, fragrances de niche, bouteilles scellées et achat par ML (décant) en Algérie.</p>
+            </div>
+
+            <div class="filters-bar">
+                <div class="search-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" data-i18n-placeholder="search.placeholder" placeholder="Rechercher un parfum...">
+                </div>
+
+                <div class="filter-group">
+                    <select class="filter-select" id="filter-price">
+                        <option value="" data-i18n="filter.price.all">Tous les prix</option>
+                        <option value="0-5000" data-i18n="filter.price.under5000">Moins de 5 000 DZD</option>
+                        <option value="5000-10000" data-i18n="filter.price.5000to10000">5 000 - 10 000 DZD</option>
+                        <option value="10000-20000" data-i18n="filter.price.10000to20000">10 000 - 20 000 DZD</option>
+                        <option value="20000+" data-i18n="filter.price.over20000">Plus de 20 000 DZD</option>
+                    </select>
+
+                    <select class="filter-select" id="filter-availability">
+                        <option value="" data-i18n="filter.availability.all">Disponibilité</option>
+                        <option value="in-stock" data-i18n="filter.availability.inStock">En stock</option>
+                        <option value="out-of-stock" data-i18n="filter.availability.outOfStock">Rupture</option>
+                        <option value="bottle" data-i18n="filter.availability.bottle">Bouteille scellée</option>
+                        <option value="decant" data-i18n="filter.availability.decant">Par ML</option>
+                    </select>
+
+                    <select class="filter-select" id="sort-by">
+                        <option value="" data-i18n="sort.default">Trier par</option>
+                        <option value="price-asc" data-i18n="sort.priceAsc">Prix croissant</option>
+                        <option value="price-desc" data-i18n="sort.priceDesc">Prix décroissant</option>
+                        <option value="name-asc" data-i18n="sort.nameAsc">Nom A-Z</option>
+                        <option value="name-desc" data-i18n="sort.nameDesc">Nom Z-A</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="products-grid" id="products-grid"></div>
+
+            <div class="products-loading" id="products-loading" style="display: none;">
+                <div class="product-skeleton">
+                    <div class="image skeleton"></div>
+                    <div class="content">
+                        <div class="line skeleton"></div>
+                        <div class="line skeleton short"></div>
+                    </div>
+                </div>
+                <div class="product-skeleton">
+                    <div class="image skeleton"></div>
+                    <div class="content">
+                        <div class="line skeleton"></div>
+                        <div class="line skeleton short"></div>
+                    </div>
+                </div>
+                <div class="product-skeleton">
+                    <div class="image skeleton"></div>
+                    <div class="content">
+                        <div class="line skeleton"></div>
+                        <div class="line skeleton short"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="max-width: 900px; margin: 2.5rem auto 0; color: #bbb; line-height: 1.9;">
+                <p data-i18n="collection.page.p1">ScentHaven sélectionne des parfums originaux et des fragrances d'exception. Vous pouvez acheter une bouteille scellée ou choisir un décant par ML pour tester avant d'adopter.</p>
+                <p data-i18n-html="collection.page.p2">Vous avez besoin d'aide pour choisir ? Consultez la page <a href="a-propos.html" style="color: var(--color-gold);">À propos</a> ou contactez-nous via <a href="contact.html" style="color: var(--color-gold);">Contact</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0" alt="ScentHaven">
+                        <span>ScentHaven</span>
+                    </div>
+                    <p class="footer-slogan" data-i18n="slogan">« Votre identité, en parfum »</p>
+                    <p style="opacity: 0.7; font-size: 0.9rem;" data-i18n="footer.description">Votre destination pour les parfums de luxe en Algérie.</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4 data-i18n="footer.navigation">Navigation</h4>
+                    <ul>
+                        <li><a href="/" data-i18n="nav.home">Accueil</a></li>
+                        <li><a href="collection.html" data-i18n="nav.products">Collection</a></li>
+                        <li><a href="livraison.html" data-i18n="nav.delivery">Livraison</a></li>
+                        <li><a href="a-propos.html" data-i18n="nav.about">À propos</a></li>
+                        <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4 data-i18n="footer.legal">Légal</h4>
+                    <ul>
+                        <li><a href="conditions.html" data-i18n="footer.terms">Conditions générales</a></li>
+                        <li><a href="confidentialite.html" data-i18n="footer.privacy">Confidentialité</a></li>
+                        <li><a href="retours.html" data-i18n="footer.returns">Retours & Échanges</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 ScentHaven. <span data-i18n="footer.rights">Tous droits réservés.</span></p>
+                <p data-i18n="slogan">« Votre identité, en parfum »</p>
+                <a href="admin.html" class="admin-link" style="opacity: 0.5; font-size: 0.8rem; margin-left: 2rem; transition: opacity 0.3s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'"><span data-i18n="nav.admin">Administration</span></a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close" aria-label="Fermer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="modal-body">
+                <div class="product-gallery">
+                    <div class="gallery-main" id="gallery-main">
+                        <img src="" alt="" id="gallery-main-img">
+                    </div>
+                    <div class="gallery-thumbnails" id="gallery-thumbnails"></div>
+                </div>
+                <div class="product-details">
+                    <span class="product-brand" id="modal-brand"></span>
+                    <h2 class="product-name" id="modal-name"></h2>
+                    <p class="product-price" id="modal-price"></p>
+                    <p class="product-description" id="modal-description"></p>
+
+                    <div class="product-meta" id="modal-meta">
+                        <div class="product-meta-item">
+                            <span data-i18n="product.sku">SKU</span>
+                            <span id="modal-sku"></span>
+                        </div>
+                        <div class="product-meta-item">
+                            <span data-i18n="product.availability">Disponibilité</span>
+                            <span id="modal-stock"></span>
+                        </div>
+                    </div>
+
+                    <div id="size-selector-container" style="display: none; margin-bottom: 1rem;"></div>
+
+                    <div class="quantity-selector" id="qty-container">
+                        <label data-i18n="product.quantity">Quantité</label>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" id="qty-minus">-</button>
+                            <input type="number" class="quantity-input" id="qty-input" value="1" min="1">
+                            <button class="quantity-btn" id="qty-plus">+</button>
+                        </div>
+                    </div>
+
+                    <button class="btn-add-to-cart" id="btn-add-to-cart">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                        <span data-i18n="product.addToCart">Ajouter au panier</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3 data-i18n="cart.title">Votre Panier</h3>
+            <button class="cart-close" id="cart-close" aria-label="Fermer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <div class="cart-items" id="cart-items">
+            <div class="cart-empty" id="cart-empty">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <p data-i18n="cart.empty">Votre panier est vide</p>
+            </div>
+        </div>
+
+        <div class="cart-footer" id="cart-footer" style="display: none;">
+            <div class="cart-subtotal">
+                <span data-i18n="cart.subtotal">Sous-total</span>
+                <span id="cart-subtotal">0 DZD</span>
+            </div>
+            <button class="btn-checkout" id="btn-checkout" data-i18n="cart.checkout">Passer la commande</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay checkout-modal" id="checkout-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="checkout-close" aria-label="Fermer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <form class="checkout-form" id="checkout-form">
+                <h3 data-i18n="checkout.title">Finaliser votre commande</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="checkout-name" data-i18n="checkout.name">Nom complet *</label>
+                        <input type="text" id="checkout-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-phone" data-i18n="checkout.phone">Téléphone *</label>
+                        <input type="tel" id="checkout-phone" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="checkout-email" data-i18n="checkout.email">Email</label>
+                    <input type="email" id="checkout-email">
+                </div>
+
+                <div class="form-group">
+                    <label for="checkout-address" data-i18n="checkout.address">Adresse de livraison *</label>
+                    <textarea id="checkout-address" rows="3" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="checkout-wilaya" data-i18n="checkout.wilaya">Wilaya *</label>
+                        <select id="checkout-wilaya" required>
+                            <option value="" data-i18n="checkout.wilayaPlaceholder">Sélectionner une wilaya</option>
+                            <option value="16">16 - Alger</option>
+                            <option value="31">31 - Oran</option>
+                            <option value="25">25 - Constantine</option>
+                            <option value="15">15 - Tizi Ouzou</option>
+                            <option value="42">42 - Tipaza</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-delivery-type" data-i18n="checkout.deliveryType">Type de livraison *</label>
+                        <select id="checkout-delivery-type" required>
+                            <option value="domicile" data-i18n="checkout.deliveryType.domicile">Domicile</option>
+                            <option value="stopdesk" data-i18n="checkout.deliveryType.stopdesk">Stop Desk</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="checkout.paymentMethod">Mode de paiement</label>
+                    <div class="payment-options">
+                        <label class="payment-option selected">
+                            <input type="radio" name="payment" value="cod" checked>
+                            <span data-i18n="checkout.cod">Paiement à la livraison (COD)</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="online">
+                            <span data-i18n="checkout.online">Paiement en ligne (bientôt)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="checkout-notes" data-i18n="checkout.notes">Notes (optionnel)</label>
+                    <textarea id="checkout-notes" rows="2"></textarea>
+                </div>
+
+                <div class="order-summary" id="order-summary">
+                    <h4 data-i18n="checkout.summary">Récapitulatif</h4>
+                    <div id="summary-items"></div>
+                    <div class="order-line">
+                        <span data-i18n="checkout.shipping">Livraison</span>
+                        <span id="summary-shipping">0 DZD</span>
+                    </div>
+                    <div class="order-line total">
+                        <span data-i18n="checkout.total">Total</span>
+                        <span id="summary-total">0 DZD</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-place-order" id="btn-place-order"><span data-i18n="checkout.placeOrder">Confirmer la commande</span></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+    <div class="menu-overlay" id="cart-overlay"></div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

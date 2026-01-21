@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScentHaven - Votre identité, en parfum</title>
+    <meta name="description" content="Découvrez ScentHaven, votre boutique de parfums de luxe. Votre identité, en parfum.">
+    <meta name="keywords" content="parfum, fragrance, luxe, ScentHaven, parfumerie, Algérie">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://scenthavendz.com/">
+    <meta property="og:title" content="ScentHaven - Votre identité, en parfum">
+    <meta property="og:description" content="Découvrez notre collection exclusive de parfums de luxe">
+    <meta property="og:image" content="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://scenthavendz.com/">
+    <meta property="twitter:title" content="ScentHaven - Votre identité, en parfum">
+    <meta property="twitter:description" content="Découvrez notre collection exclusive de parfums de luxe">
+    <meta property="twitter:image" content="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <link rel="canonical" href="https://scenthavendz.com/">
+    <link rel="alternate" hreflang="fr" href="https://scenthavendz.com/" />
+    <link rel="alternate" hreflang="ar" href="https://scenthavendz.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://scenthavendz.com/" />
+    
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png">
+    
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Store",
+        "name": "ScentHaven",
+        "description": "Boutique de parfums de luxe - Votre identité, en parfum",
+        "url": "https://scenthavendz.com/",
+        "image": "https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png",
+        "priceRange": "$$$$",
+        "currenciesAccepted": "DZD",
+        "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "DZ",
+            "addressLocality": "Algérie"
+        }
+    }
+    </script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="header-top">
+            <span class="slogan" data-i18n="slogan">« Votre identité, en parfum »</span>
+        </div>
+        <div class="header-main">
+            <a href="/" class="logo">
+                <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png" alt="ScentHaven">
+                <span class="logo-text">ScentHaven</span>
+            </a>
+            
+            <nav class="nav-main" id="nav-main">
+                <a href="/" data-i18n="nav.home">Accueil</a>
+                <a href="collection.html" data-i18n="nav.products">Collection</a>
+                <a href="livraison.html" data-i18n="nav.delivery">Livraison</a>
+                <a href="a-propos.html" data-i18n="nav.about">À propos</a>
+                <a href="contact.html" data-i18n="nav.contact">Contact</a>
+            </nav>
+            
+            <div class="header-actions">
+                <button class="lang-toggle" id="lang-toggle" aria-label="Changer de langue">
+                    <span id="current-lang">FR</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </button>
+                
+                <button class="header-action-btn" id="search-btn" aria-label="Rechercher">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+                
+                <button class="header-action-btn" id="cart-btn" aria-label="Panier">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+                
+                <button class="menu-toggle" id="menu-toggle" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Menu Overlay -->
+    <div class="menu-overlay" id="menu-overlay"></div>
+    
+    <!-- Hero Section with Carousel -->
+    <section class="hero" id="home">
+        <!-- Image Carousel -->
+        <div class="hero-carousel">
+            <div class="hero-slide active"></div>
+            <div class="hero-slide"></div>
+            <div class="hero-slide"></div>
+            <div class="hero-slide"></div>
+            <div class="hero-slide"></div>
+        </div>
+        
+        <div class="hero-content">
+            <h1></h1>
+            <a href="collection.html" class="hero-cta" data-i18n="hero.cta">
+                Découvrir la Collection
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+        </div>
+        
+        <!-- Carousel Indicators -->
+        <div class="carousel-indicators">
+            <button class="carousel-dot active" data-slide="0"></button>
+            <button class="carousel-dot" data-slide="1"></button>
+            <button class="carousel-dot" data-slide="2"></button>
+            <button class="carousel-dot" data-slide="3"></button>
+            <button class="carousel-dot" data-slide="4"></button>
+        </div>
+        
+        <div class="scroll-indicator">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </div>
+    </section>
+    
+    <!-- Marquee Section -->
+    <section class="marquee-section">
+        <div class="marquee-track">
+            <div class="marquee-content">
+                <span class="marquee-item" data-i18n="marquee.luxe">Luxe</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.elegance">Élégance</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.raffinement">Raffinement</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.exclusivite">Exclusivité</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.authenticite">Authenticité</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.slogan">Votre identité, en parfum</span>
+                <span class="marquee-separator">✦</span>
+            </div>
+            <div class="marquee-content">
+                <span class="marquee-item" data-i18n="marquee.luxe">Luxe</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.elegance">Élégance</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.raffinement">Raffinement</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.exclusivite">Exclusivité</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.authenticite">Authenticité</span>
+                <span class="marquee-separator">✦</span>
+                <span class="marquee-item" data-i18n="marquee.slogan">Votre identité, en parfum</span>
+                <span class="marquee-separator">✦</span>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                    <h4 data-i18n="features.delivery.title">Livraison Rapide</h4>
+                    <p data-i18n="features.delivery.text">Livraison express partout en Algérie sous 24-48h</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <h4 data-i18n="features.authentic.title">100% Authentique</h4>
+                    <p data-i18n="features.authentic.text">Tous nos parfums sont certifiés originaux</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                    </div>
+                    <h4 data-i18n="features.payment.title">Paiement à la Livraison</h4>
+                    <p data-i18n="features.payment.text">Payez en toute sécurité à la réception</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                    </div>
+                    <h4 data-i18n="features.service.title">Service Client</h4>
+                    <p data-i18n="features.service.text">Une équipe dédiée à votre satisfaction</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Products Section -->
+    <section class="products-section" id="products">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-i18n="products.title">Notre Collection</h2>
+                <p data-i18n="products.subtitle">Des fragrances d'exception pour révéler votre identité</p>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filters-bar">
+                <div class="search-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" data-i18n-placeholder="search.placeholder" placeholder="Rechercher un parfum...">
+                </div>
+                
+                <div class="filter-group">
+                    <select class="filter-select" id="filter-price">
+                        <option value="" data-i18n="filter.price.all">Tous les prix</option>
+                        <option value="0-5000" data-i18n="filter.price.under5000">Moins de 5 000 DZD</option>
+                        <option value="5000-10000" data-i18n="filter.price.5000to10000">5 000 - 10 000 DZD</option>
+                        <option value="10000-20000" data-i18n="filter.price.10000to20000">10 000 - 20 000 DZD</option>
+                        <option value="20000+" data-i18n="filter.price.over20000">Plus de 20 000 DZD</option>
+                    </select>
+                    
+                    <select class="filter-select" id="filter-availability">
+                        <option value="" data-i18n="filter.availability.all">Disponibilité</option>
+                        <option value="in-stock" data-i18n="filter.availability.inStock">En stock</option>
+                        <option value="out-of-stock" data-i18n="filter.availability.outOfStock">Rupture</option>
+                        <option value="bottle" data-i18n="filter.availability.bottle">Bouteille scellée</option>
+                        <option value="decant" data-i18n="filter.availability.decant">Par ML</option>
+                    </select>
+                    
+                    <select class="filter-select" id="sort-by">
+                        <option value="" data-i18n="sort.default">Trier par</option>
+                        <option value="price-asc" data-i18n="sort.priceAsc">Prix croissant</option>
+                        <option value="price-desc" data-i18n="sort.priceDesc">Prix décroissant</option>
+                        <option value="name-asc" data-i18n="sort.nameAsc">Nom A-Z</option>
+                        <option value="name-desc" data-i18n="sort.nameDesc">Nom Z-A</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="products-grid" id="products-grid">
+                <!-- Products loaded dynamically -->
+            </div>
+            
+            <!-- Loading State -->
+            <div class="products-loading" id="products-loading" style="display: none;">
+                <div class="product-skeleton">
+                    <div class="image skeleton"></div>
+                    <div class="content">
+                        <div class="line skeleton"></div>
+                        <div class="line skeleton short"></div>
+                    </div>
+                </div>
+                <div class="product-skeleton">
+                    <div class="image skeleton"></div>
+                    <div class="content">
+                        <div class="line skeleton"></div>
+                        <div class="line skeleton short"></div>
+                    </div>
+                </div>
+                <div class="product-skeleton">
+                    <div class="image skeleton"></div>
+                    <div class="content">
+                        <div class="line skeleton"></div>
+                        <div class="line skeleton short"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Bestsellers Section -->
+    <section class="bestsellers-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-i18n="bestsellers.title">Meilleures Ventes</h2>
+                <p data-i18n="bestsellers.subtitle">Les parfums préférés de nos clients</p>
+            </div>
+            <div class="bestsellers-scroll">
+                <div class="bestseller-card">
+                    <div class="bestseller-image">
+                        <span class="bestseller-rank">1</span>
+                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/Stronger%20with%20you%20intensely/Stronger%20with%20you%20intensely.jpeg" alt="Stronger With You">
+                    </div>
+                    <div class="bestseller-info">
+                        <h4>Stronger With You</h4>
+                        <span class="price">14 500 DZD</span>
+                    </div>
+                </div>
+                <div class="bestseller-card">
+                    <div class="bestseller-image">
+                        <span class="bestseller-rank">2</span>
+                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/Dior%20Homme%20intense/Dior%20Homme%20intense.jpg" alt="Dior Homme Intense">
+                    </div>
+                    <div class="bestseller-info">
+                        <h4>Dior Homme Intense</h4>
+                        <span class="price">18 000 DZD</span>
+                    </div>
+                </div>
+                <div class="bestseller-card">
+                    <div class="bestseller-image">
+                        <span class="bestseller-rank">3</span>
+                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/Versace%20Eros/Versace%20Eros.jpg" alt="Versace Eros">
+                    </div>
+                    <div class="bestseller-info">
+                        <h4>Versace Eros</h4>
+                        <span class="price">12 000 DZD</span>
+                    </div>
+                </div>
+                <div class="bestseller-card">
+                    <div class="bestseller-image">
+                        <span class="bestseller-rank">4</span>
+                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/Spicebomb-vr/Spicebomb-vr.jpg" alt="Spicebomb V&R">
+                    </div>
+                    <div class="bestseller-info">
+                        <h4>Spicebomb V&R</h4>
+                        <span class="price">15 000 DZD</span>
+                    </div>
+                </div>
+                <div class="bestseller-card">
+                    <div class="bestseller-image">
+                        <span class="bestseller-rank">5</span>
+                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/YSL%20Myself%20le%20parfum/YSL%20Myself%20le%20parfum2.jpg" alt="YSL Myself">
+                    </div>
+                    <div class="bestseller-info">
+                        <h4>YSL Myself</h4>
+                        <span class="price">19 000 DZD</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials Section -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-i18n="testimonials.title">Avis Clients</h2>
+                <p data-i18n="testimonials.subtitle">Ce que nos clients disent de nous</p>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p class="testimonial-quote" data-i18n="testimonials.quote1">
+                        Service impeccable et parfums 100% authentiques. Je recommande vivement ScentHaven !
+                    </p>
+                    <p class="testimonial-author" data-i18n="testimonials.author1">Karim B.</p>
+                    <p class="testimonial-location" data-i18n="testimonials.location1">Alger</p>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-quote" data-i18n="testimonials.quote2">
+                        Livraison rapide et emballage soigné. Mon Dior Homme Intense est parfait.
+                    </p>
+                    <p class="testimonial-author" data-i18n="testimonials.author2">Amina S.</p>
+                    <p class="testimonial-location" data-i18n="testimonials.location2">Oran</p>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-quote" data-i18n="testimonials.quote3">
+                        Enfin une boutique de confiance pour les parfums de luxe en Algérie. Merci !
+                    </p>
+                    <p class="testimonial-author" data-i18n="testimonials.author3">Yacine M.</p>
+                    <p class="testimonial-location" data-i18n="testimonials.location3">Constantine</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- About Section -->
+    <section class="about-section" id="about" style="padding: 6rem 0; background: #000; color: #fff;">
+        <div class="container" style="text-align: center; max-width: 800px;">
+            <h2 style="margin-bottom: 1.5rem; font-weight: 200; letter-spacing: 0.2em; text-transform: uppercase;" data-i18n="about.title">À propos</h2>
+            <div style="width: 60px; height: 1px; background: #fff; margin: 0 auto 2rem;"></div>
+            <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 500; margin-bottom: 1rem; letter-spacing: 0.1em;">ScentHaven</h3>
+            <p style="font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-style: italic; margin-bottom: 2rem; opacity: 0.9;" data-i18n="hero.slogan">
+                « Votre identité, en parfum »
+            </p>
+            <p style="color: #888; line-height: 2; letter-spacing: 0.05em;" data-i18n="about.text">
+                ScentHaven vous propose une sélection exclusive des plus grandes maisons de parfumerie. 
+                Chaque fragrance est soigneusement choisie pour refléter l'élégance, le raffinement et l'unicité de votre personnalité.
+                Découvrez des parfums d'exception qui révèlent votre identité.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Instagram Section -->
+    <section class="instagram-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>@ScentHaven</h2>
+                <p>Suivez-nous sur Instagram</p>
+            </div>
+        </div>
+        <div class="instagram-grid">
+            <div class="instagram-item">
+                <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=400&auto=format&fit=crop" alt="Instagram">
+                <div class="instagram-overlay">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="instagram-item">
+                <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=400&auto=format&fit=crop" alt="Instagram">
+                <div class="instagram-overlay">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="instagram-item">
+                <img src="https://images.unsplash.com/photo-1587017539504-67cfbddac569?q=80&w=400&auto=format&fit=crop" alt="Instagram">
+                <div class="instagram-overlay">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="instagram-item">
+                <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?q=80&w=400&auto=format&fit=crop" alt="Instagram">
+                <div class="instagram-overlay">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="instagram-item">
+                <img src="https://images.unsplash.com/photo-1619994403073-2cec844b8e63?q=80&w=400&auto=format&fit=crop" alt="Instagram">
+                <div class="instagram-overlay">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="instagram-item">
+                <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?q=80&w=400&auto=format&fit=crop" alt="Instagram">
+                <div class="instagram-overlay">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Newsletter Section -->
+    <section class="newsletter-section">
+        <div class="container">
+            <div class="newsletter-content">
+                <h2 data-i18n="newsletter.title">Restez Informé</h2>
+                <p data-i18n="newsletter.subtitle">Inscrivez-vous pour recevoir nos offres exclusives et nouveautés</p>
+                <form class="newsletter-form" id="newsletter-form">
+                    <input type="email" placeholder="Votre adresse email" data-i18n-placeholder="newsletter.emailPlaceholder" required>
+                    <button type="submit" data-i18n="newsletter.cta">S'inscrire</button>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-i18n="contact.title">Contactez-Nous</h2>
+                <p data-i18n="contact.subtitle">Une question ? N'hésitez pas à nous contacter</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </div>
+                        <div class="contact-text">
+                            <h4 data-i18n="contact.addressLabel">Adresse</h4>
+                            <p data-i18n="contact.addressValue">Alger, Algérie</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                        </div>
+                        <div class="contact-text">
+                            <h4 data-i18n="contact.phoneLabel">Téléphone</h4>
+                            <p>+213 562 01 25 28</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                        </div>
+                        <div class="contact-text">
+                            <h4 data-i18n="contact.emailLabel">Email</h4>
+                            <p>wonderfragrancesdz@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-social">
+                        <a href="https://www.instagram.com/scent_haven_00/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <a href="https://www.tiktok.com/@scent.heven?lang=en" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="TikTok">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                <form class="contact-form" id="contact-form">
+                    <div class="form-group">
+                        <input type="text" placeholder="Votre nom" data-i18n-placeholder="contact.form.name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" placeholder="Votre email" data-i18n-placeholder="contact.form.email" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" placeholder="Sujet" data-i18n-placeholder="contact.form.subject">
+                    </div>
+                    <div class="form-group">
+                        <textarea placeholder="Votre message" data-i18n-placeholder="contact.form.message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="contact.form.submit">Envoyer le message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png" alt="ScentHaven">
+                        <span>ScentHaven</span>
+                    </div>
+                    <p class="footer-slogan" data-i18n="slogan">« Votre identité, en parfum »</p>
+                    <p style="opacity: 0.7; font-size: 0.9rem;" data-i18n="footer.description">
+                        Votre destination pour les parfums de luxe en Algérie.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 data-i18n="footer.navigation">Navigation</h4>
+                    <ul>
+                        <li><a href="/" data-i18n="nav.home">Accueil</a></li>
+                        <li><a href="collection.html" data-i18n="nav.products">Collection</a></li>
+                        <li><a href="livraison.html" data-i18n="nav.delivery">Livraison</a></li>
+                        <li><a href="a-propos.html" data-i18n="nav.about">À propos</a></li>
+                        <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 data-i18n="footer.contact">Contact</h4>
+                    <ul>
+                        <li>wonderfragrancesdz@gmail.com</li>
+                        <li>+213 562 01 25 28</li>
+                        <li data-i18n="footer.address">Alger, Algérie</li>
+                    </ul>
+                    <div class="footer-social" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <a href="https://www.instagram.com/scent_haven_00/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram" style="color: var(--color-gold); transition: opacity 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <a href="https://www.tiktok.com/@scent.heven?lang=en" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="TikTok" style="color: var(--color-gold); transition: opacity 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 data-i18n="footer.legal">Légal</h4>
+                    <ul>
+                        <li><a href="conditions.html" data-i18n="footer.terms">Conditions générales</a></li>
+                        <li><a href="confidentialite.html" data-i18n="footer.privacy">Confidentialité</a></li>
+                        <li><a href="retours.html" data-i18n="footer.returns">Retours & Échanges</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 ScentHaven. <span data-i18n="footer.rights">Tous droits réservés.</span></p>
+                <p data-i18n="slogan">« Votre identité, en parfum »</p>
+                <a href="admin.html" class="admin-link" style="opacity: 0.5; font-size: 0.8rem; margin-left: 2rem; transition: opacity 0.3s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
+                    <span data-i18n="nav.admin">Administration</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close" aria-label="Fermer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="modal-body">
+                <div class="product-gallery">
+                    <div class="gallery-main" id="gallery-main">
+                        <img src="" alt="" id="gallery-main-img">
+                    </div>
+                    <div class="gallery-thumbnails" id="gallery-thumbnails">
+                        <!-- Thumbnails loaded dynamically -->
+                    </div>
+                </div>
+                <div class="product-details">
+                    <span class="product-brand" id="modal-brand"></span>
+                    <h2 class="product-name" id="modal-name"></h2>
+                    <p class="product-price" id="modal-price"></p>
+                    <p class="product-description" id="modal-description"></p>
+                    
+                    <div class="product-meta" id="modal-meta">
+                        <div class="product-meta-item">
+                            <span data-i18n="product.sku">SKU</span>
+                            <span id="modal-sku"></span>
+                        </div>
+                        <div class="product-meta-item">
+                            <span data-i18n="product.availability">Disponibilité</span>
+                            <span id="modal-stock"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Size selector for decant products -->
+                    <div id="size-selector-container" style="display: none; margin-bottom: 1rem;"></div>
+                    
+                    <!-- Quantity selector for bottle products -->
+                    <div class="quantity-selector" id="qty-container">
+                        <label data-i18n="product.quantity">Quantité</label>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" id="qty-minus">-</button>
+                            <input type="number" class="quantity-input" id="qty-input" value="1" min="1">
+                            <button class="quantity-btn" id="qty-plus">+</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-add-to-cart" id="btn-add-to-cart">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                        <span data-i18n="product.addToCart">Ajouter au panier</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cart Drawer -->
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3 data-i18n="cart.title">Votre Panier</h3>
+            <button class="cart-close" id="cart-close" aria-label="Fermer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="cart-items" id="cart-items">
+            <div class="cart-empty" id="cart-empty">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <p data-i18n="cart.empty">Votre panier est vide</p>
+            </div>
+        </div>
+        
+        <div class="cart-footer" id="cart-footer" style="display: none;">
+            <div class="cart-subtotal">
+                <span data-i18n="cart.subtotal">Sous-total</span>
+                <span id="cart-subtotal">0 DZD</span>
+            </div>
+            <button class="btn-checkout" id="btn-checkout" data-i18n="cart.checkout">
+                Passer la commande
+            </button>
+        </div>
+    </div>
+    
+    <!-- Checkout Modal -->
+    <div class="modal-overlay checkout-modal" id="checkout-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="checkout-close" aria-label="Fermer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <form class="checkout-form" id="checkout-form">
+                <h3 data-i18n="checkout.title">Finaliser votre commande</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="checkout-name" data-i18n="checkout.name">Nom complet *</label>
+                        <input type="text" id="checkout-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-phone" data-i18n="checkout.phone">Téléphone *</label>
+                        <input type="tel" id="checkout-phone" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="checkout-email" data-i18n="checkout.email">Email</label>
+                    <input type="email" id="checkout-email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="checkout-address" data-i18n="checkout.address">Adresse de livraison *</label>
+                    <textarea id="checkout-address" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="checkout-wilaya" data-i18n="checkout.wilaya">Wilaya *</label>
+                        <select id="checkout-wilaya" required>
+                        <option value="" data-i18n="checkout.wilayaPlaceholder">Sélectionner une wilaya</option>
+                        <option value="01">01 - Adrar</option>
+                        <option value="02">02 - Chlef</option>
+                        <option value="03">03 - Laghouat</option>
+                        <option value="04">04 - Oum El Bouaghi</option>
+                        <option value="05">05 - Batna</option>
+                        <option value="06">06 - Béjaïa</option>
+                        <option value="07">07 - Biskra</option>
+                        <option value="08">08 - Béchar</option>
+                        <option value="09">09 - Blida</option>
+                        <option value="10">10 - Bouira</option>
+                        <option value="11">11 - Tamanrasset</option>
+                        <option value="12">12 - Tébessa</option>
+                        <option value="13">13 - Tlemcen</option>
+                        <option value="14">14 - Tiaret</option>
+                        <option value="15">15 - Tizi Ouzou</option>
+                        <option value="16">16 - Alger</option>
+                        <option value="17">17 - Djelfa</option>
+                        <option value="18">18 - Jijel</option>
+                        <option value="19">19 - Sétif</option>
+                        <option value="20">20 - Saïda</option>
+                        <option value="21">21 - Skikda</option>
+                        <option value="22">22 - Sidi Bel Abbès</option>
+                        <option value="23">23 - Annaba</option>
+                        <option value="24">24 - Guelma</option>
+                        <option value="25">25 - Constantine</option>
+                        <option value="26">26 - Médéa</option>
+                        <option value="27">27 - Mostaganem</option>
+                        <option value="28">28 - M'Sila</option>
+                        <option value="29">29 - Mascara</option>
+                        <option value="30">30 - Ouargla</option>
+                        <option value="31">31 - Oran</option>
+                        <option value="32">32 - El Bayadh</option>
+                        <option value="33">33 - Illizi</option>
+                        <option value="34">34 - Bordj Bou Arreridj</option>
+                        <option value="35">35 - Boumerdès</option>
+                        <option value="36">36 - El Tarf</option>
+                        <option value="37">37 - Tindouf</option>
+                        <option value="38">38 - Tissemsilt</option>
+                        <option value="39">39 - El Oued</option>
+                        <option value="40">40 - Khenchela</option>
+                        <option value="41">41 - Souk Ahras</option>
+                        <option value="42">42 - Tipaza</option>
+                        <option value="43">43 - Mila</option>
+                        <option value="44">44 - Aïn Defla</option>
+                        <option value="45">45 - Naâma</option>
+                        <option value="46">46 - Aïn Témouchent</option>
+                        <option value="47">47 - Ghardaïa</option>
+                        <option value="48">48 - Relizane</option>
+                        <option value="49">49 - Timimoun</option>
+                        <option value="50">50 - Bordj Badji Mokhtar</option>
+                        <option value="51">51 - Ouled Djellal</option>
+                        <option value="52">52 - Béni Abbès</option>
+                        <option value="53">53 - In Salah</option>
+                        <option value="54">54 - In Guezzam</option>
+                        <option value="55">55 - Touggourt</option>
+                        <option value="56">56 - Djanet</option>
+                        <option value="57">57 - M'Ghair</option>
+                        <option value="58">58 - El Meniaa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-delivery-type" data-i18n="checkout.deliveryType">Type de livraison *</label>
+                        <select id="checkout-delivery-type" required>
+                            <option value="domicile" data-i18n="checkout.deliveryType.domicile">Domicile</option>
+                            <option value="stopdesk" data-i18n="checkout.deliveryType.stopdesk">Stop Desk</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label data-i18n="checkout.paymentMethod">Mode de paiement</label>
+                    <div class="payment-options">
+                        <label class="payment-option selected">
+                            <input type="radio" name="payment" value="cod" checked>
+                            <span data-i18n="checkout.cod">Paiement à la livraison (COD)</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="online">
+                            <span data-i18n="checkout.online">Paiement en ligne (bientôt)</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="checkout-notes" data-i18n="checkout.notes">Notes (optionnel)</label>
+                    <textarea id="checkout-notes" rows="2"></textarea>
+                </div>
+                
+                <div class="order-summary" id="order-summary">
+                    <h4 data-i18n="checkout.summary">Récapitulatif</h4>
+                    <div id="summary-items"></div>
+                    <div class="order-line">
+                        <span data-i18n="checkout.shipping">Livraison</span>
+                        <span id="summary-shipping">0 DZD</span>
+                    </div>
+                    <div class="order-line total">
+                        <span data-i18n="checkout.total">Total</span>
+                        <span id="summary-total">0 DZD</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-place-order" id="btn-place-order">
+                    <span data-i18n="checkout.placeOrder">Confirmer la commande</span>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <!-- Cart Overlay -->
+    <div class="menu-overlay" id="cart-overlay"></div>
+    
+    <!-- App Script -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -17,5 +17,10 @@
   "bugs": {
     "url": "https://github.com/toumi550/ScentHaven/issues"
   },
-  "homepage": "https://github.com/toumi550/ScentHaven#readme"
+  "homepage": "https://github.com/toumi550/ScentHaven#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.90.1",
+    "axios": "^1.13.2",
+    "cloudinary": "^2.9.0"
+  }
 }

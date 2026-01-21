@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - ScentHaven</title>
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png">
+    
+    <style>
+        /* =============================================
+           ADMIN PANEL - COMPLETE STYLES REWRITE
+           ============================================= */
+        
+        /* Base */
+        body {
+            background: #f5f5f5 !important;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Layout */
+        .admin-layout {
+            display: block !important;
+            width: 100vw !important;
+            min-height: 100vh;
+        }
+        
+        .admin-sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 260px !important;
+            height: 100vh !important;
+            background: #1a1a1a !important;
+            color: white;
+            padding: 1.5rem;
+            box-sizing: border-box;
+            display: flex !important;
+            flex-direction: column !important;
+            z-index: 1100;
+            transition: transform 0.3s ease;
+        }
+        
+        .admin-main {
+            margin-left: 260px !important;
+            padding: 2rem !important;
+            min-height: 100vh;
+            background: #f5f5f5;
+            width: calc(100vw - 260px) !important;
+            max-width: none !important;
+            box-sizing: border-box !important;
+        }
+        
+        /* Sections */
+        .admin-content-section {
+            display: none !important;
+        }
+        
+        .admin-content-section.active {
+            display: block !important;
+        }
+        
+        /* Header */
+        .admin-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 2rem !important;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .admin-header h1 {
+            margin: 0 !important;
+            font-size: 1.5rem !important;
+            color: #333;
+        }
+        
+        /* =============================================
+           DASHBOARD
+           ============================================= */
+        .dashboard-stats {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 1.5rem !important;
+            margin-bottom: 2rem !important;
+        }
+        
+        .stat-card {
+            background: white !important;
+            padding: 1.5rem !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 0.5rem 0 !important;
+            font-size: 0.85rem !important;
+            color: #666 !important;
+            text-transform: uppercase;
+        }
+        
+        .stat-card .value {
+            font-size: 1.75rem !important;
+            font-weight: 700 !important;
+            color: #333 !important;
+        }
+        
+        .dashboard-grid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 1.5rem !important;
+        }
+        
+        .recent-orders,
+        .top-products {
+            background: white !important;
+            padding: 1.5rem !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+        }
+        
+        .recent-orders h3,
+        .top-products h3 {
+            margin: 0 0 1rem 0 !important;
+            font-size: 1.1rem !important;
+            color: #333 !important;
+        }
+        
+        .top-product-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 1rem !important;
+            padding: 0.75rem 0 !important;
+            border-bottom: 1px solid #eee !important;
+        }
+        
+        .top-product-item:last-child {
+            border-bottom: none !important;
+        }
+        
+        .top-product-item img {
+            width: 50px !important;
+            height: 50px !important;
+            object-fit: cover !important;
+            border-radius: 4px !important;
+        }
+        
+        .top-product-info {
+            flex: 1 !important;
+        }
+        
+        .top-product-info h4 {
+            margin: 0 !important;
+            font-size: 0.95rem !important;
+        }
+        
+        .top-product-info span {
+            font-size: 0.85rem !important;
+            color: #666 !important;
+        }
+        
+        /* =============================================
+           PRODUCTS SECTION
+           ============================================= */
+        #section-products .toolbar {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 1.5rem !important;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        #section-products .search-admin {
+            position: relative !important;
+            min-width: 300px;
+        }
+        
+        #section-products .search-admin input {
+            width: 100% !important;
+            padding: 0.5rem 1rem !important;
+            padding-left: 45px !important;
+            border: 1px solid #ddd !important;
+            border-radius: 4px !important;
+            font-size: 0.9rem !important;
+        }
+        
+        #section-products .search-admin svg {
+            position: absolute !important;
+            left: 15px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 18px !important;
+            height: 18px !important;
+            color: #999 !important;
+            pointer-events: none !important;
+        }
+        
+        .products-admin-grid {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+            gap: 1.5rem !important;
+        }
+        
+        .product-admin-card {
+            background: white !important;
+            border-radius: 8px !important;
+            overflow: hidden !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+        }
+        
+        .product-admin-card img {
+            width: 100% !important;
+            height: 200px !important;
+            object-fit: cover !important;
+        }
+        
+        .product-admin-card-body {
+            padding: 1rem !important;
+        }
+        
+        .product-admin-card h4 {
+            margin: 0 0 0.5rem 0 !important;
+            font-size: 1rem !important;
+        }
+        
+        .product-admin-card .price {
+            color: #8b0000 !important;
+            font-weight: 600 !important;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        .product-admin-card .stock {
+            font-size: 0.85rem !important;
+            color: #666 !important;
+            margin-bottom: 1rem !important;
+        }
+        
+        .product-admin-card .actions {
+            display: flex !important;
+            gap: 0.5rem !important;
+        }
+        
+        /* =============================================
+           ORDERS SECTION
+           ============================================= */
+        #section-orders .toolbar {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 1.5rem !important;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        #section-orders .search-admin {
+            position: relative !important;
+            min-width: 300px;
+        }
+        
+        #section-orders .search-admin input {
+            width: 100% !important;
+            padding: 0.5rem 1rem !important;
+            padding-left: 45px !important;
+            border: 1px solid #ddd !important;
+            border-radius: 4px !important;
+            font-size: 0.9rem !important;
+        }
+        
+        #section-orders .search-admin svg {
+            position: absolute !important;
+            left: 15px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 18px !important;
+            height: 18px !important;
+            color: #999 !important;
+            pointer-events: none !important;
+        }
+        
+        .export-btns {
+            display: flex !important;
+            gap: 0.5rem !important;
+        }
+        
+        .admin-table-container {
+            background: white !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+            overflow-x: auto !important;
+        }
+        
+        .admin-table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            min-width: 0 !important;
+            table-layout: auto !important;
+        }
+        
+        .admin-table th {
+            background: #f8f8f8 !important;
+            padding: 1rem !important;
+            text-align: left !important;
+            font-weight: 600 !important;
+            font-size: 0.85rem !important;
+            text-transform: uppercase !important;
+            color: #666 !important;
+            border-bottom: 2px solid #eee !important;
+        }
+        
+        .admin-table td {
+            padding: 1rem !important;
+            border-bottom: 1px solid #eee !important;
+            vertical-align: middle !important;
+        }
+        
+        .admin-table tr:hover {
+            background: #fafafa !important;
+        }
+        
+        /* Status badges */
+        .status-badge {
+            display: inline-block !important;
+            padding: 0.25rem 0.75rem !important;
+            border-radius: 20px !important;
+            font-size: 0.8rem !important;
+            font-weight: 500 !important;
+        }
+        
+        .status-badge.pending { background: #fff3cd !important; color: #856404 !important; }
+        .status-badge.processing { background: #cce5ff !important; color: #004085 !important; }
+        .status-badge.shipped { background: #d4edda !important; color: #155724 !important; }
+        .status-badge.delivered { background: #d1e7dd !important; color: #0f5132 !important; }
+        .status-badge.cancelled { background: #f8d7da !important; color: #721c24 !important; }
+        
+        /* =============================================
+           SETTINGS SECTION
+           ============================================= */
+        #section-settings .admin-form {
+            background: white !important;
+            padding: 2rem !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+            max-width: 600px !important;
+        }
+        
+        #section-settings .form-section {
+            margin-bottom: 2rem !important;
+            padding-bottom: 2rem !important;
+            border-bottom: 1px solid #eee !important;
+        }
+        
+        #section-settings .form-section:last-of-type {
+            border-bottom: none !important;
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
+        }
+        
+        #section-settings .form-section h3 {
+            margin: 0 0 1.5rem 0 !important;
+            font-size: 1.1rem !important;
+            color: #333 !important;
+        }
+        
+        #section-settings .form-row {
+            display: block !important;
+        }
+        
+        #section-settings .form-group {
+            margin-bottom: 1.25rem !important;
+        }
+        
+        #section-settings .form-group label {
+            display: block !important;
+            margin-bottom: 0.5rem !important;
+            font-weight: 500 !important;
+            font-size: 0.9rem !important;
+            color: #333 !important;
+        }
+        
+        #section-settings .form-group input,
+        #section-settings .form-group select,
+        #section-settings .form-group textarea {
+            width: 100% !important;
+            padding: 0.75rem 1rem !important;
+            border: 1px solid #ddd !important;
+            border-radius: 4px !important;
+            font-size: 1rem !important;
+            box-sizing: border-box !important;
+            background: #fff !important;
+        }
+        
+        #section-settings .form-group input:focus,
+        #section-settings .form-group select:focus {
+            border-color: #333 !important;
+            outline: none !important;
+        }
+        
+        #section-settings button[type="submit"] {
+            width: 100% !important;
+            padding: 1rem !important;
+            margin-top: 1rem !important;
+        }
+        
+        /* =============================================
+           BUTTONS
+           ============================================= */
+        .btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 4px !important;
+            font-size: 0.9rem !important;
+            cursor: pointer !important;
+            border: none !important;
+            transition: all 0.2s !important;
+        }
+        
+        .btn-primary {
+            background: #1a1a1a !important;
+            color: white !important;
+        }
+        
+        .btn-primary:hover {
+            background: #333 !important;
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5 !important;
+            color: #333 !important;
+            border: 1px solid #ddd !important;
+        }
+        
+        .btn-secondary:hover {
+            background: #eee !important;
+        }
+        
+        .btn-danger {
+            background: #dc3545 !important;
+            color: white !important;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333 !important;
+        }
+        
+        .btn-sm {
+            padding: 0.35rem 0.75rem !important;
+            font-size: 0.85rem !important;
+        }
+        
+        /* =============================================
+           MODALS
+           ============================================= */
+        .modal-admin {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+            padding: var(--spacing-md);
+        }
+        
+        .modal-admin.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-admin-content {
+            background: var(--color-white);
+            border-radius: var(--radius-lg);
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+        
+        .modal-admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-beige-dark);
+        }
+        
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+        
+        .media-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 2px solid var(--color-beige-dark);
+        }
+        
+        .media-item img,
+        .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .media-item .remove-media {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: var(--color-error);
+            color: var(--color-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .order-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+        }
+        
+        @media (max-width: 600px) {
+            .order-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .order-items-list {
+            margin-top: var(--spacing-md);
+        }
+        
+        .order-item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--color-beige-dark);
+        }
+        
+        .export-btns {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+        
+        .search-admin {
+            position: relative;
+            min-width: 250px;
+        }
+        
+        .search-admin input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            padding-left: 40px;
+            border: 1px solid var(--color-beige-dark);
+            border-radius: var(--radius-sm);
+        }
+        
+        .search-admin svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--color-grey);
+        }
+        
+        .products-admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--spacing-md);
+        }
+        
+        .product-admin-card {
+            background: var(--color-white);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .product-admin-card img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+        }
+        
+        .product-admin-card-body {
+            padding: var(--spacing-md);
+        }
+        
+        .product-admin-card h4 {
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .product-admin-card .price {
+            color: var(--color-burgundy);
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .product-admin-card .stock {
+            font-size: 0.85rem;
+            color: var(--color-grey);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .product-admin-card .actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        
+        .lang-tabs {
+            display: flex;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .lang-tab {
+            padding: var(--spacing-xs) var(--spacing-md);
+            border: 1px solid var(--color-beige-dark);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .lang-tab.active {
+            background: var(--color-black);
+            color: var(--color-white);
+            border-color: var(--color-black);
+        }
+        
+        .lang-content {
+            display: none;
+        }
+        
+        .lang-content.active {
+            display: block;
+        }
+        
+        /* Mobile Admin Overlay */
+        .admin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Admin Menu Toggle Button */
+        .admin-menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1200;
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .admin-menu-toggle span {
+            width: 24px;
+            height: 2px;
+            background: #1a1a1a;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-menu-toggle:hover {
+            background: #f5f5f5;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 968px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .admin-sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .admin-main {
+                margin-left: 0 !important;
+                width: 100vw !important;
+            }
+            
+            .admin-menu-toggle {
+                display: flex !important;
+            }
+            
+            .admin-header {
+                margin-left: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="admin-login" id="login-page">
+        <div class="login-card">
+                    <div class="logo">
+                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png" alt="ScentHaven">
+            </div>
+            <h1>Administration</h1>
+            <p class="slogan">« Votre identité, en parfum »</p>
+            
+            <div class="login-error" id="login-error" style="display: none;"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Mot de passe</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Connexion</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Admin Panel -->
+    <div class="admin-layout" id="admin-panel" style="display: none;">
+        <!-- Mobile Overlay -->
+        <div class="admin-overlay" id="admin-overlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="admin-logo">
+                <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png" alt="ScentHaven">
+                <span>Admin</span>
+            </div>
+            
+            <nav class="admin-nav">
+                <a href="#dashboard" class="active" data-section="dashboard">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Tableau de bord
+                </a>
+                <a href="#products" data-section="products">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    Produits
+                </a>
+                <a href="#orders" data-section="orders">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Commandes
+                </a>
+                <a href="#settings" data-section="settings">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    Paramètres
+                </a>
+            </nav>
+            
+            <div class="admin-logout">
+                <a href="#" id="logout-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    Déconnexion
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="admin-main">
+            <button class="admin-menu-toggle" id="admin-menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <!-- Dashboard Section -->
+            <section class="admin-content-section active" id="section-dashboard">
+                <div class="admin-header">
+                    <h1>Tableau de bord</h1>
+                </div>
+                
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>Chiffre d'affaires total</h3>
+                        <div class="value" id="stat-revenue">0 DZD</div>
+                        <div class="trend up">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                            Total
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>CA Livré</h3>
+                        <div class="value" id="stat-revenue-delivered">0 DZD</div>
+                        <small style="color: var(--color-grey);">Commandes livrées</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Commandes</h3>
+                        <div class="value" id="stat-orders">0</div>
+                        <small style="color: var(--color-grey);"><span id="stat-orders-pending">0</span> en attente</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Livrées</h3>
+                        <div class="value" id="stat-orders-delivered">0</div>
+                        <small style="color: var(--color-grey);"><span id="stat-delivery-rate">0</span>% taux livraison</small>
+                    </div>
+                </div>
+                
+                <div class="dashboard-stats" style="margin-top: 1.5rem;">
+                    <div class="stat-card">
+                        <h3>Panier moyen</h3>
+                        <div class="value" id="stat-avg">0 DZD</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Produits</h3>
+                        <div class="value" id="stat-products">0</div>
+                        <small style="color: var(--color-grey);"><span id="stat-low-stock">0</span> stock faible</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Annulées</h3>
+                        <div class="value" id="stat-orders-cancelled">0</div>
+                        <small style="color: var(--color-grey);">Commandes annulées</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>En traitement</h3>
+                        <div class="value" id="stat-orders-processing">0</div>
+                        <small style="color: var(--color-grey);">À expédier</small>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="recent-orders">
+                        <h3>Commandes récentes</h3>
+                        <div id="recent-orders-list">
+                            <p style="color: var(--color-grey);">Aucune commande récente</p>
+                        </div>
+                    </div>
+                    
+                    <div class="top-products">
+                        <h3>Produits populaires</h3>
+                        <div id="top-products-list">
+                            <p style="color: var(--color-grey);">Aucune donnée disponible</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Products Section -->
+            <section class="admin-content-section" id="section-products">
+                <div class="admin-header">
+                    <h1>Gestion des produits</h1>
+                    <button class="btn btn-primary" id="btn-add-product">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Ajouter un produit
+                    </button>
+                </div>
+                
+                <div class="toolbar">
+                    <div class="search-admin">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="search-products-admin" placeholder="Rechercher un produit...">
+                    </div>
+                </div>
+                
+                <div class="products-admin-grid" id="products-admin-grid">
+                    <!-- Products loaded dynamically -->
+                </div>
+            </section>
+            
+            <!-- Orders Section -->
+            <section class="admin-content-section" id="section-orders">
+                <div class="admin-header">
+                    <h1>Gestion des commandes</h1>
+                </div>
+                
+                <div class="toolbar">
+                    <div class="search-admin">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="search-orders-admin" placeholder="Rechercher une commande...">
+                    </div>
+                    <div class="export-btns">
+                        <button class="btn btn-secondary" id="export-csv">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            CSV
+                        </button>
+                        <button class="btn btn-secondary" id="export-json">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            JSON
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Client</th>
+                                <th>Total</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <!-- Orders loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Settings Section -->
+            <section class="admin-content-section" id="section-settings">
+                <div class="admin-header">
+                    <h1>Paramètres</h1>
+                </div>
+                
+                <form class="admin-form" id="settings-form">
+                    <div class="form-section">
+                        <h3>Boutique</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="setting-store-name">Nom de la boutique</label>
+                                <input type="text" id="setting-store-name" value="ScentHaven">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-currency">Devise</label>
+                                <select id="setting-currency">
+                                    <option value="DZD" selected>DZD - Dinar Algérien</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-slogan">Slogan</label>
+                            <input type="text" id="setting-slogan" value="Votre identité, en parfum">
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Livraison</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="setting-shipping">Frais de livraison (DZD)</label>
+                                <input type="number" id="setting-shipping" value="500">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-free-shipping">Livraison gratuite à partir de (DZD)</label>
+                                <input type="number" id="setting-free-shipping" value="15000">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Codes promo</h3>
+                        <div id="promo-codes-list">
+                            <!-- Promo codes loaded dynamically -->
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="btn-add-promo" style="margin-top: var(--spacing-md);">
+                            Ajouter un code promo
+                        </button>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Enregistrer les paramètres</button>
+                </form>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Product Modal -->
+    <div class="modal-admin" id="product-modal-admin">
+        <div class="modal-admin-content">
+            <div class="modal-admin-header">
+                <h2 id="product-modal-title">Ajouter un produit</h2>
+                <button class="btn btn-secondary" id="close-product-modal">✕</button>
+            </div>
+            
+            <form id="product-form">
+                <input type="hidden" id="product-id">
+                
+                <div class="lang-tabs">
+                    <button type="button" class="lang-tab active" data-lang="fr">Français</button>
+                    <button type="button" class="lang-tab" data-lang="ar">العربية</button>
+                </div>
+                
+                <div class="lang-content active" id="lang-content-fr">
+                    <div class="form-group">
+                        <label for="product-name-fr">Nom (FR) *</label>
+                        <input type="text" id="product-name-fr" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-desc-fr">Description (FR) *</label>
+                        <textarea id="product-desc-fr" rows="3" required></textarea>
+                    </div>
+                </div>
+                
+                <div class="lang-content" id="lang-content-ar">
+                    <div class="form-group">
+                        <label for="product-name-ar">Nom (AR)</label>
+                        <input type="text" id="product-name-ar" dir="rtl">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-desc-ar">Description (AR)</label>
+                        <textarea id="product-desc-ar" rows="3" dir="rtl"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-brand">Marque *</label>
+                        <input type="text" id="product-brand" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-sku">SKU *</label>
+                        <input type="text" id="product-sku" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-price">Prix bouteille (DZD) *</label>
+                        <input type="number" id="product-price" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-stock">Stock (bouteilles)</label>
+                        <input type="number" id="product-stock" min="0" value="1">
+                    </div>
+                </div>
+                
+                <!-- Type de vente -->
+                <div class="form-group">
+                    <label for="product-sale-type">Type de vente *</label>
+                    <select id="product-sale-type" required>
+                        <option value="bottle">Bouteille scellée uniquement</option>
+                        <option value="decant">Par ML uniquement</option>
+                        <option value="both">Bouteille + ML (les deux options)</option>
+                    </select>
+                </div>
+                
+                <!-- Options pour vente bouteille (stock) -->
+                <div id="bottle-options" style="display: none; background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <h4 style="margin-bottom: 1rem; color: var(--color-gold);">Options Bouteille</h4>
+                    <div class="form-group">
+                        <label for="product-bottle-stock">Stock bouteilles disponibles *</label>
+                        <input type="number" id="product-bottle-stock" min="0" value="1">
+                    </div>
+                </div>
+                
+                <!-- Options pour vente par ML (affichées conditionnellement) -->
+                <div id="decant-options" style="display: none; background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <h4 style="margin-bottom: 1rem; color: var(--color-gold);">Options de vente par ML</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-bottle-size">Taille bouteille (ML)</label>
+                            <input type="number" id="product-bottle-size" min="1" value="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-remaining-ml">ML restants *</label>
+                            <input type="number" id="product-remaining-ml" min="0" value="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tailles disponibles à la vente</label>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-10" value="10" checked> 10ml
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-20" value="20"> 20ml
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-30" value="30"> 30ml
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-50" value="50"> 50ml
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                                <input type="checkbox" id="size-100" value="100"> 100ml
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-custom-price-ml">Prix par ML</label>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <input type="number" id="product-custom-price-ml" min="0" placeholder="Auto" style="width: 120px;">
+                            <span style="color: var(--color-grey);">DZD/ml</span>
+                            <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer; font-size: 0.9rem;">
+                                <input type="checkbox" id="auto-price-ml" checked> Auto
+                            </label>
+                        </div>
+                        <p id="price-per-ml-display" style="font-size: 0.85rem; color: var(--color-grey); margin-top: 0.3rem;">Calculé: <span id="calculated-price-ml">0</span> DZD/ml</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Images (2 requises)</label>
+                    <div class="image-upload" id="images-upload">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <p>Cliquez ou glissez pour ajouter des images</p>
+                        <input type="file" id="product-images" accept="image/*" multiple style="display: none;">
+                    </div>
+                    <div class="media-grid" id="images-preview"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Vidéos (optionnel)</label>
+                    <div class="image-upload" id="videos-upload">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                        </svg>
+                        <p>Cliquez ou glissez pour ajouter des vidéos</p>
+                        <input type="file" id="product-videos" accept="video/*" multiple style="display: none;">
+                    </div>
+                    <div class="media-grid" id="videos-preview"></div>
+                </div>
+                
+                <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-lg);">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Enregistrer</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-product">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Order Detail Modal -->
+    <div class="modal-admin" id="order-modal-admin">
+        <div class="modal-admin-content">
+            <div class="modal-admin-header">
+                <h2>Détails de la commande</h2>
+                <button class="btn btn-secondary" id="close-order-modal">✕</button>
+            </div>
+            
+            <div class="order-detail-grid">
+                <div>
+                    <h4>Client</h4>
+                    <p id="order-customer-name"></p>
+                    <p id="order-customer-phone"></p>
+                    <p id="order-customer-email"></p>
+                    <p id="order-customer-address"></p>
+                    <p id="order-customer-wilaya"></p>
+                </div>
+                <div>
+                    <h4>Commande</h4>
+                    <p><strong>ID:</strong> <span id="order-id"></span></p>
+                    <p><strong>Date:</strong> <span id="order-date"></span></p>
+                    <p><strong>Paiement:</strong> <span id="order-payment"></span></p>
+                    <div class="form-group" style="margin-top: var(--spacing-md);">
+                        <label for="order-status-select">Statut</label>
+                        <select id="order-status-select">
+                            <option value="pending">En attente</option>
+                            <option value="processing">En traitement</option>
+                            <option value="shipped">Expédié</option>
+                            <option value="delivered">Livré</option>
+                            <option value="cancelled">Annulé</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <h4 style="margin-top: var(--spacing-lg);">Articles</h4>
+            <div class="order-items-list" id="order-items-list"></div>
+            
+            <div style="background: var(--color-grey-light); padding: var(--spacing-md); border-radius: var(--radius-sm); margin-top: var(--spacing-md);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-xs);">
+                    <span>Sous-total</span>
+                    <span id="order-subtotal"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-xs);">
+                    <span>Livraison</span>
+                    <span id="order-shipping"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 1.1rem; padding-top: var(--spacing-xs); border-top: 1px solid var(--color-beige-dark);">
+                    <span>Total</span>
+                    <span id="order-total"></span>
+                </div>
+            </div>
+            
+            <div class="form-group" style="margin-top: var(--spacing-lg);">
+                <label for="order-notes">Notes internes</label>
+                <textarea id="order-notes" rows="3" placeholder="Ajouter une note..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-md);">
+                <button class="btn btn-primary" id="save-order-changes" style="flex: 1;">Enregistrer</button>
+                <button class="btn btn-secondary" id="close-order-btn">Fermer</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <!-- Admin Script -->
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

@@ -444,14 +444,7 @@ async function handleLogin(e) {
             state.user = data.user;
             showAdminPanel();
         } else {
-            // Demo mode
-            if (email === 'wonderfragrancesdz@gmail.com' && password === 'admin123') {
-                state.user = { email };
-                showAdminPanel();
-            } else {
-                elements.loginError.textContent = 'Mode démo: wonderfragrancesdz@gmail.com / admin123';
-                elements.loginError.style.display = 'block';
-            }
+            throw new Error('Service d\'authentification indisponible');
         }
     } catch (error) {
         console.error('Erreur de connexion:', error);
@@ -973,16 +966,7 @@ async function handleProductSubmit(e) {
             if (error) throw error;
             console.log('Produit enregistré dans Supabase');
         } else {
-            // Demo mode
-            if (state.editingProduct) {
-                const index = state.products.findIndex(p => p.id === state.editingProduct.id);
-                state.products[index] = { ...state.products[index], ...productData };
-            } else {
-                state.products.push({
-                    id: generateId(),
-                    ...productData
-                });
-            }
+            throw new Error('Service indisponible');
         }
         
         showToast(state.editingProduct ? 'Produit modifié avec succès' : 'Produit ajouté avec succès');
@@ -1479,8 +1463,12 @@ async function handleSettingsSubmit(e) {
 }
 
 // =============================================
-// FILE UPLOAD HANDLING (Upload to Supabase Storage)
+// FILE UPLOAD HANDLING (Upload to Cloudinary)
 // =============================================
+// Cloudinary configuration
+const CLOUDINARY_CLOUD_NAME = 'dmqv5o8hu';
+const CLOUDINARY_UPLOAD_PRESET = 'parfums_preset'; // You'll need to create this in Cloudinary
+
 // Store file objects instead of base64
 let pendingImageFiles = [];
 let pendingVideoFiles = [];
@@ -1495,15 +1483,13 @@ function handleImageUpload(e) {
         pendingImageFiles.push(file);
         
         // Create preview using object URL (not base64)
-        const previewUrl = URL.createObjectURL(file);
-        const index = pendingImageFiles.length - 1;
-        
-        elements.imagesPreview.innerHTML += `
-            <div class="media-item" data-index="${index}" data-pending="true">
-                <img src="${previewUrl}" alt="New image">
-                <span class="remove-media" data-type="new-image" data-index="${index}">✕</span>
-            </div>
+        const preview = document.createElement('div');
+        preview.className = 'media-preview';
+        preview.innerHTML = `
+            <img src="${URL.createObjectURL(file)}" alt="Preview">
+            <button type="button" class="remove-media" data-type="new-image" data-index="${pendingImageFiles.length - 1}">×</button>
         `;
+        elements.imagesPreview.appendChild(preview);
     });
 }
 
@@ -1517,87 +1503,151 @@ function handleVideoUpload(e) {
         pendingVideoFiles.push(file);
         
         // Create preview using object URL (not base64)
-        const previewUrl = URL.createObjectURL(file);
-        const index = pendingVideoFiles.length - 1;
-        
-        elements.videosPreview.innerHTML += `
-            <div class="media-item" data-index="${index}" data-pending="true">
-                <video src="${previewUrl}" muted></video>
-                <span class="remove-media" data-type="new-video" data-index="${index}">✕</span>
-            </div>
+        const preview = document.createElement('div');
+        preview.className = 'media-preview';
+        preview.innerHTML = `
+            <video src="${URL.createObjectURL(file)}" controls></video>
+            <button type="button" class="remove-media" data-type="new-video" data-index="${pendingVideoFiles.length - 1}">×</button>
         `;
+        elements.videosPreview.appendChild(preview);
     });
 }
 
-function extractStoragePath(fileUrl) {
-    if (!fileUrl || !fileUrl.startsWith('http')) return null;
+async function uploadFileToCloudinary(file, folder, productId) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    formData.append('folder', `${folder}/${productId}`);
+    
+    const resourceType = file.type.startsWith('video/') ? 'video' : 'image';
+    const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
     
     try {
-        const { pathname } = new URL(fileUrl);
-        const segments = pathname.split('/').filter(Boolean);
-        const objectIndex = segments.indexOf('object');
-        if (objectIndex === -1 || objectIndex + 2 >= segments.length) return null;
+        const response = await fetch(uploadUrl, {
+            method: 'POST',
+            body: formData
+        });
         
-        const bucketType = segments[objectIndex + 1]; // sign ou public
-        const bucketName = segments[objectIndex + 2];
-        if (bucketName !== 'public-assets') return null;
+        if (!response.ok) {
+            throw new Error(`Upload failed: ${response.statusText}`);
+        }
         
-        const relativePath = segments.slice(objectIndex + 3).join('/');
-        return relativePath || null;
+        const data = await response.json();
+        
+        // Return optimized URL for images
+        if (resourceType === 'image') {
+            return `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_800/${data.public_id}.${data.format}`;
+        }
+        
+        // Return secure URL for videos
+        return data.secure_url;
+    } catch (error) {
+        console.error('Cloudinary upload error:', error);
+        throw error;
+    }
+}
+
+// Extract Cloudinary public_id from URL
+function extractCloudinaryPublicId(fileUrl) {
+    if (!fileUrl || !fileUrl.includes('cloudinary.com')) return null;
+    
+    try {
+        // URL format: https://res.cloudinary.com/{cloud_name}/{resource_type}/upload/{transformations}/{public_id}.{format}
+        const urlParts = fileUrl.split('/upload/');
+        if (urlParts.length < 2) return null;
+        
+        const afterUpload = urlParts[1];
+        // Remove transformations (e.g., f_auto,q_auto,w_800/)
+        const parts = afterUpload.split('/');
+        
+        // Find the actual public_id (last parts before extension)
+        let publicIdWithExt = parts[parts.length - 1];
+        
+        // If there are transformations, skip them
+        if (parts.length > 1 && parts[0].includes(',')) {
+            publicIdWithExt = parts.slice(1).join('/');
+        }
+        
+        // Remove extension
+        const publicId = publicIdWithExt.replace(/\.[^/.]+$/, '');
+        return publicId;
     } catch (err) {
-        console.warn('Impossible d\'analyser l\'URL du fichier Supabase:', fileUrl, err);
+        console.warn('Impossible d\'analyser l\'URL Cloudinary:', fileUrl, err);
         return null;
     }
 }
 
-async function deleteProductMedia(product) {
-    if (!supabase || !product) return;
-    
-    const pathsToDelete = [];
-    const collectPaths = (list = []) => {
-        list.forEach(url => {
-            const path = extractStoragePath(url);
-            if (path) pathsToDelete.push(path);
+// Delete media from Cloudinary via backend API
+async function deleteFromCloudinary(publicId, resourceType = 'image') {
+    try {
+        // Call backend API to delete from Cloudinary
+        // This requires API secret, so it must be done server-side
+        const response = await fetch('/api/delete-cloudinary-asset', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                public_id: publicId,
+                resource_type: resourceType
+            })
         });
-    };
-    
-    collectPaths(product.images);
-    collectPaths(product.videos);
-    
-    if (pathsToDelete.length === 0) return;
-    
-    const { error } = await supabase.storage
-        .from('public-assets')
-        .remove(pathsToDelete);
-    
-    if (error) {
-        console.error('Erreur suppression médias Supabase:', error);
-        showToast('Médias non supprimés dans le Storage', 'error');
-    } else {
-        console.log(`Médias supprimés du Storage: ${pathsToDelete.length} fichiers`);
+        
+        if (!response.ok) {
+            console.warn(`Cloudinary deletion failed for ${publicId}: ${response.statusText}`);
+            return false;
+        }
+        
+        const data = await response.json();
+        console.log(`Cloudinary deletion result for ${publicId}:`, data.result);
+        return data.success && (data.result === 'ok' || data.result === 'not found');
+    } catch (error) {
+        console.error('Erreur suppression Cloudinary:', error);
+        return false;
     }
 }
 
-// Upload a single file to Supabase Storage and return the public URL
-async function uploadFileToStorage(file, folder, productId) {
-    if (supabase) {
-        const timestamp = Date.now();
-        const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-        const filePath = `${folder}/${productId}/${timestamp}_${safeName}`;
-        
-        const { data, error } = await supabase.storage
-            .from('public-assets') // Adjust bucket name if needed
-            .upload(filePath, file);
-        
-        if (error) throw error;
-        
-        const { data: { publicUrl } } = supabase.storage
-            .from('public-assets')
-            .getPublicUrl(filePath);
-            
-        return publicUrl;
+async function deleteProductMedia(product) {
+    if (!product) return;
+    
+    const publicIdsToDelete = [];
+    const collectPublicIds = (list = []) => {
+        list.forEach(url => {
+            const publicId = extractCloudinaryPublicId(url);
+            if (publicId) {
+                const resourceType = url.includes('/video/') ? 'video' : 'image';
+                publicIdsToDelete.push({ publicId, resourceType });
+            }
+        });
+    };
+    
+    collectPublicIds(product.images || []);
+    collectPublicIds(product.videos || []);
+    
+    if (publicIdsToDelete.length === 0) {
+        console.log('Aucun média Cloudinary à supprimer');
+        return;
     }
-    return null;
+    
+    console.log(`Tentative de suppression de ${publicIdsToDelete.length} médias Cloudinary...`);
+    
+    let successCount = 0;
+    for (const { publicId, resourceType } of publicIdsToDelete) {
+        const success = await deleteFromCloudinary(publicId, resourceType);
+        if (success) successCount++;
+    }
+    
+    if (successCount > 0) {
+        console.log(`${successCount}/${publicIdsToDelete.length} médias supprimés de Cloudinary`);
+    } else {
+        console.warn('Aucun média n\'a pu être supprimé de Cloudinary (vérifiez les permissions du preset)');
+    }
+}
+
+// Upload a single file to Cloudinary and return the public URL
+async function uploadFileToStorage(file, folder, productId) {
+    // Use Cloudinary instead of Supabase Storage
+    return await uploadFileToCloudinary(file, folder, productId);
 }
 
 // Upload all pending files and return arrays of URLs
@@ -1762,8 +1812,6 @@ function initEventListeners() {
 // INITIALIZATION
 // =============================================
 async function init() {
-    console.log('🌸 ScentHaven Admin - Votre identité, en parfum');
-    
     initEventListeners();
     
     if (supabase) {
@@ -1789,9 +1837,12 @@ async function init() {
             }
         });
     } else {
-        // Demo mode - show login
         elements.loginPage.style.display = 'flex';
-        console.log('Mode démo actif. Utilisez: wonderfragrancesdz@gmail.com / admin123');
+        elements.adminPanel.style.display = 'none';
+        if (elements.loginError) {
+            elements.loginError.textContent = 'Service indisponible. Veuillez réessayer plus tard.';
+            elements.loginError.style.display = 'block';
+        }
     }
 }
 

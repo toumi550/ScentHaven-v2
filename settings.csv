@@ -1,0 +1,2 @@
+id,customer,items,subtotal,shipping,total,status,created_at
+da9c1a6c-1111-4d3a-aaaa-123456789abc,"{""name"": ""Ahmed Benali"", ""phone"": ""+213 555 123 456"", ""email"": ""ahmed@example.com"", ""address"": ""123 Rue Didouche Mourad"", ""wilaya"": ""16 - Alger"", ""deliveryType"": ""domicile""}","[{""productId"": ""spicebomb-vr"", ""name"": ""Spicebomb V&R"", ""price"": 15000, ""quantity"": 1, ""total"": 15000}]",15000,500,15500,pending,2025-01-01T10:00:00Z

@@ -9,16 +9,17 @@
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="/">
+    <meta property="og:url" content="https://scenthavendz.com/">
     <meta property="og:title" content="ScentHaven - Votre identité, en parfum">
     <meta property="og:description" content="Découvrez notre collection exclusive de parfums de luxe">
-    <meta property="og:image" content="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png">
+    <meta property="og:image" content="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="/">
+    <meta property="twitter:url" content="https://scenthavendz.com/">
     <meta property="twitter:title" content="ScentHaven - Votre identité, en parfum">
     <meta property="twitter:description" content="Découvrez notre collection exclusive de parfums de luxe">
+    <meta property="twitter:image" content="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0">
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,12 +28,17 @@
     
     <!-- Styles -->
     <link rel="stylesheet" href="styles.css">
+
+    <link rel="canonical" href="https://scenthavendz.com/">
+    <link rel="alternate" hreflang="fr" href="https://scenthavendz.com/" />
+    <link rel="alternate" hreflang="ar" href="https://scenthavendz.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://scenthavendz.com/" />
     
     <!-- Supabase SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png">
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0">
     
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -41,10 +47,15 @@
         "@type": "Store",
         "name": "ScentHaven",
         "description": "Boutique de parfums de luxe - Votre identité, en parfum",
-        "url": "/",
-        "logo": "https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png",
+        "url": "https://scenthavendz.com/",
+        "image": "https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0",
         "priceRange": "$$$$",
-        "currenciesAccepted": "DZD"
+        "currenciesAccepted": "DZD",
+        "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "DZ",
+            "addressLocality": "Algérie"
+        }
     }
     </script>
 </head>
@@ -56,15 +67,16 @@
         </div>
         <div class="header-main">
             <a href="/" class="logo">
-                <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png" alt="ScentHaven">
+                <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0" alt="ScentHaven">
                 <span class="logo-text">ScentHaven</span>
             </a>
             
             <nav class="nav-main" id="nav-main">
-                <a href="#home" data-i18n="nav.home">Accueil</a>
-                <a href="#products" data-i18n="nav.products">Collection</a>
-                <a href="#about" data-i18n="nav.about">À propos</a>
-                <a href="#contact" data-i18n="nav.contact">Contact</a>
+                <a href="/" data-i18n="nav.home">Accueil</a>
+                <a href="collection.html" data-i18n="nav.products">Collection</a>
+                <a href="livraison.html" data-i18n="nav.delivery">Livraison</a>
+                <a href="a-propos.html" data-i18n="nav.about">À propos</a>
+                <a href="contact.html" data-i18n="nav.contact">Contact</a>
             </nav>
             
             <div class="header-actions">
@@ -118,7 +130,7 @@
         
         <div class="hero-content">
             <h1></h1>
-            <a href="#products" class="hero-cta" data-i18n="hero.cta">
+            <a href="collection.html" class="hero-cta" data-i18n="hero.cta">
                 Découvrir la Collection
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -147,31 +159,31 @@
     <section class="marquee-section">
         <div class="marquee-track">
             <div class="marquee-content">
-                <span class="marquee-item">Luxe</span>
+                <span class="marquee-item" data-i18n="marquee.luxe">Luxe</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Élégance</span>
+                <span class="marquee-item" data-i18n="marquee.elegance">Élégance</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Raffinement</span>
+                <span class="marquee-item" data-i18n="marquee.raffinement">Raffinement</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Exclusivité</span>
+                <span class="marquee-item" data-i18n="marquee.exclusivite">Exclusivité</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Authenticité</span>
+                <span class="marquee-item" data-i18n="marquee.authenticite">Authenticité</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Votre identité, en parfum</span>
+                <span class="marquee-item" data-i18n="marquee.slogan">Votre identité, en parfum</span>
                 <span class="marquee-separator">✦</span>
             </div>
             <div class="marquee-content">
-                <span class="marquee-item">Luxe</span>
+                <span class="marquee-item" data-i18n="marquee.luxe">Luxe</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Élégance</span>
+                <span class="marquee-item" data-i18n="marquee.elegance">Élégance</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Raffinement</span>
+                <span class="marquee-item" data-i18n="marquee.raffinement">Raffinement</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Exclusivité</span>
+                <span class="marquee-item" data-i18n="marquee.exclusivite">Exclusivité</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Authenticité</span>
+                <span class="marquee-item" data-i18n="marquee.authenticite">Authenticité</span>
                 <span class="marquee-separator">✦</span>
-                <span class="marquee-item">Votre identité, en parfum</span>
+                <span class="marquee-item" data-i18n="marquee.slogan">Votre identité, en parfum</span>
                 <span class="marquee-separator">✦</span>
             </div>
         </div>
@@ -187,8 +199,8 @@
                             <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                         </svg>
                     </div>
-                    <h4>Livraison Rapide</h4>
-                    <p>Livraison express partout en Algérie sous 24-48h</p>
+                    <h4 data-i18n="features.delivery.title">Livraison Rapide</h4>
+                    <p data-i18n="features.delivery.text">Livraison express partout en Algérie sous 24-48h</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">
@@ -196,8 +208,8 @@
                             <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                         </svg>
                     </div>
-                    <h4>100% Authentique</h4>
-                    <p>Tous nos parfums sont certifiés originaux</p>
+                    <h4 data-i18n="features.authentic.title">100% Authentique</h4>
+                    <p data-i18n="features.authentic.text">Tous nos parfums sont certifiés originaux</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">
@@ -205,8 +217,8 @@
                             <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                         </svg>
                     </div>
-                    <h4>Paiement à la Livraison</h4>
-                    <p>Payez en toute sécurité à la réception</p>
+                    <h4 data-i18n="features.payment.title">Paiement à la Livraison</h4>
+                    <p data-i18n="features.payment.text">Payez en toute sécurité à la réception</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">
@@ -214,8 +226,8 @@
                             <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                         </svg>
                     </div>
-                    <h4>Service Client</h4>
-                    <p>Une équipe dédiée à votre satisfaction</p>
+                    <h4 data-i18n="features.service.title">Service Client</h4>
+                    <p data-i18n="features.service.text">Une équipe dédiée à votre satisfaction</p>
                 </div>
             </div>
         </div>
@@ -309,7 +321,7 @@
                 <div class="bestseller-card">
                     <div class="bestseller-image">
                         <span class="bestseller-rank">1</span>
-                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/Stronger%20with%20you%20intensely/Stronger%20with%20you%20intensely.jpeg" alt="Stronger With You">
+                        <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/products/parfums/products/stronger-with-you-intensely?_a=BAMAOGcc0" alt="Stronger With You">
                     </div>
                     <div class="bestseller-info">
                         <h4>Stronger With You</h4>
@@ -319,7 +331,7 @@
                 <div class="bestseller-card">
                     <div class="bestseller-image">
                         <span class="bestseller-rank">2</span>
-                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/Dior%20Homme%20intense/Dior%20Homme%20intense.jpg" alt="Dior Homme Intense">
+                        <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/products/parfums/products/dior-homme-intense?_a=BAMAOGcc0" alt="Dior Homme Intense">
                     </div>
                     <div class="bestseller-info">
                         <h4>Dior Homme Intense</h4>
@@ -329,7 +341,7 @@
                 <div class="bestseller-card">
                     <div class="bestseller-image">
                         <span class="bestseller-rank">3</span>
-                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/Versace%20Eros/Versace%20Eros.jpg" alt="Versace Eros">
+                        <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/products/parfums/products/versace-eros?_a=BAMAOGcc0" alt="Versace Eros">
                     </div>
                     <div class="bestseller-info">
                         <h4>Versace Eros</h4>
@@ -339,7 +351,7 @@
                 <div class="bestseller-card">
                     <div class="bestseller-image">
                         <span class="bestseller-rank">4</span>
-                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/Spicebomb-vr/Spicebomb-vr.jpg" alt="Spicebomb V&R">
+                        <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/products/parfums/products/spicebomb-vr?_a=BAMAOGcc0" alt="Spicebomb V&R">
                     </div>
                     <div class="bestseller-info">
                         <h4>Spicebomb V&R</h4>
@@ -349,7 +361,7 @@
                 <div class="bestseller-card">
                     <div class="bestseller-image">
                         <span class="bestseller-rank">5</span>
-                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/products/YSL%20Myself%20le%20parfum/YSL%20Myself%20le%20parfum2.jpg" alt="YSL Myself">
+                        <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/products/parfums/products/ysl-myself-le-parfum2?_a=BAMAOGcc0" alt="YSL Myself">
                     </div>
                     <div class="bestseller-info">
                         <h4>YSL Myself</h4>
@@ -541,14 +553,14 @@
                         </div>
                     </div>
                     <div class="contact-social">
-                        <a href="https://www.instagram.com/scent_haven_00/" target="_blank" class="social-link" aria-label="Instagram">
+                        <a href="https://www.instagram.com/scent_haven_00/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                             </svg>
                         </a>
-                        <a href="https://www.tiktok.com/@scent.heven?lang=en" target="_blank" class="social-link" aria-label="TikTok">
+                        <a href="https://www.tiktok.com/@scent.heven?lang=en" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="TikTok">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
                             </svg>
@@ -580,10 +592,10 @@
             <div class="footer-main">
                 <div class="footer-brand">
                     <div class="footer-logo">
-                        <img src="https://ndzgzrfqncehswafwtmb.supabase.co/storage/v1/object/public/public-assets/branding/logo/logo.png" alt="ScentHaven">
+                        <img src="https://res.cloudinary.com/dmqv5o8hu/image/upload/c_limit,f_auto,q_auto,w_800/v1/parfums/branding/parfums/branding/logo?_a=BAMAOGcc0" alt="ScentHaven">
                         <span>ScentHaven</span>
                     </div>
-                    <p class="footer-slogan">« Votre identité, en parfum »</p>
+                    <p class="footer-slogan" data-i18n="slogan">« Votre identité, en parfum »</p>
                     <p style="opacity: 0.7; font-size: 0.9rem;" data-i18n="footer.description">
                         Votre destination pour les parfums de luxe en Algérie.
                     </p>
@@ -592,10 +604,11 @@
                 <div class="footer-section">
                     <h4 data-i18n="footer.navigation">Navigation</h4>
                     <ul>
-                        <li><a href="#home" data-i18n="nav.home">Accueil</a></li>
-                        <li><a href="#products" data-i18n="nav.products">Collection</a></li>
-                        <li><a href="#about" data-i18n="nav.about">À propos</a></li>
-                        <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
+                        <li><a href="/" data-i18n="nav.home">Accueil</a></li>
+                        <li><a href="collection.html" data-i18n="nav.products">Collection</a></li>
+                        <li><a href="livraison.html" data-i18n="nav.delivery">Livraison</a></li>
+                        <li><a href="a-propos.html" data-i18n="nav.about">À propos</a></li>
+                        <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
                     </ul>
                 </div>
                 
@@ -607,14 +620,14 @@
                         <li data-i18n="footer.address">Alger, Algérie</li>
                     </ul>
                     <div class="footer-social" style="display: flex; gap: 1rem; margin-top: 1rem;">
-                        <a href="https://www.instagram.com/scent_haven_00/" target="_blank" class="social-link" aria-label="Instagram" style="color: var(--color-gold); transition: opacity 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+                        <a href="https://www.instagram.com/scent_haven_00/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram" style="color: var(--color-gold); transition: opacity 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                             </svg>
                         </a>
-                        <a href="https://www.tiktok.com/@scent.heven?lang=en" target="_blank" class="social-link" aria-label="TikTok" style="color: var(--color-gold); transition: opacity 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+                        <a href="https://www.tiktok.com/@scent.heven?lang=en" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="TikTok" style="color: var(--color-gold); transition: opacity 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
                             </svg>
@@ -625,18 +638,18 @@
                 <div class="footer-section">
                     <h4 data-i18n="footer.legal">Légal</h4>
                     <ul>
-                        <li><a href="#" data-i18n="footer.terms">Conditions générales</a></li>
-                        <li><a href="#" data-i18n="footer.privacy">Confidentialité</a></li>
-                        <li><a href="#" data-i18n="footer.returns">Retours & Échanges</a></li>
+                        <li><a href="conditions.html" data-i18n="footer.terms">Conditions générales</a></li>
+                        <li><a href="confidentialite.html" data-i18n="footer.privacy">Confidentialité</a></li>
+                        <li><a href="retours.html" data-i18n="footer.returns">Retours & Échanges</a></li>
                     </ul>
                 </div>
             </div>
             
             <div class="footer-bottom">
                 <p>&copy; 2025 ScentHaven. <span data-i18n="footer.rights">Tous droits réservés.</span></p>
-                <p>« Votre identité, en parfum »</p>
+                <p data-i18n="slogan">« Votre identité, en parfum »</p>
                 <a href="admin.html" class="admin-link" style="opacity: 0.5; font-size: 0.8rem; margin-left: 2rem; transition: opacity 0.3s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
-                    Administration
+                    <span data-i18n="nav.admin">Administration</span>
                 </a>
             </div>
         </div>
@@ -774,7 +787,7 @@
                     <div class="form-group">
                         <label for="checkout-wilaya" data-i18n="checkout.wilaya">Wilaya *</label>
                         <select id="checkout-wilaya" required>
-                        <option value="">Sélectionner une wilaya</option>
+                        <option value="" data-i18n="checkout.wilayaPlaceholder">Sélectionner une wilaya</option>
                         <option value="01">01 - Adrar</option>
                         <option value="02">02 - Chlef</option>
                         <option value="03">03 - Laghouat</option>
@@ -836,10 +849,10 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="checkout-delivery-type">Type de livraison *</label>
+                        <label for="checkout-delivery-type" data-i18n="checkout.deliveryType">Type de livraison *</label>
                         <select id="checkout-delivery-type" required>
-                            <option value="domicile">Domicile</option>
-                            <option value="stopdesk">Stop Desk</option>
+                            <option value="domicile" data-i18n="checkout.deliveryType.domicile">Domicile</option>
+                            <option value="stopdesk" data-i18n="checkout.deliveryType.stopdesk">Stop Desk</option>
                         </select>
                     </div>
                 </div>
